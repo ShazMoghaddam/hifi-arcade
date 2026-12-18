@@ -1,0 +1,22 @@
+name: Something's not right
+description: A game glitch, a control that doesn't respond, or something that looks wrong on your screen
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      placeholder: e.g. In Lane Runner on my phone, the right button stops working after the second lap.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: e.g. iPhone 15, Safari
+  - type: dropdown
+    id: look
+    attributes:
+      label: Which look were you using?
+      options: ["Car dashboard", "Woodgrain TV", "Pocket handheld", "Not sure"]

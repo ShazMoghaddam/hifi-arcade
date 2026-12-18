@@ -1,0 +1,10 @@
+# Keeps the GitHub Actions this repo uses up to date. Hi-Fi Arcade has no npm packages, so Actions are all there is
+# to watch. Dependabot opens a pull request each month, and the Checks workflow runs on it before anything is merged.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "Update"
