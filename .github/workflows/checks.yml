@@ -1,0 +1,24 @@
+name: Checks
+
+# Runs on every pull request and every push to main, so a missing file, an outside script or a colour that's hard
+# to read can't be merged.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: The JavaScript has no syntax errors
+        run: for f in $(find . -name '*.js' -not -path './node_modules/*' -not -path './.git/*'); do node --check "$f"; done
+      - name: Repo, security, colour contrast and version checks
+        run: npm test

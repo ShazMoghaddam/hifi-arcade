@@ -1,0 +1,5 @@
+# Node (only used to run the tests; Hi-Fi Arcade itself has no dependencies)
+node_modules/
+
+# macOS
+.DS_Store

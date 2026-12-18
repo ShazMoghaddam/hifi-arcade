@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Hi-Fi Arcade: retro games for any screen</title>
+  <meta name="description" content="Simple, retro arcade games dressed as 60s and 70s hardware. Free, in your browser, on any screen. Tuning in soon.">
+  <meta name="theme-color" content="#2A1D14">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/righteous.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/themes/dash.css">
+</head>
+<body class="theme-dash">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <main id="main" class="stage">
+    <section class="device" aria-labelledby="title">
+      <header class="device-head">
+        <h1 id="title" class="brand">Hi-Fi Arcade</h1>
+        <div class="stripes" aria-hidden="true"><span></span><span></span><span></span></div>
+      </header>
+
+      <div class="screen">
+        <p class="lcd"><span class="lcd-dim" aria-hidden="true">88.1</span> On air soon</p>
+        <p class="screen-line">Simple, retro games for any screen.<br>Tuning in now.</p>
+        <div class="scanlines" aria-hidden="true"></div>
+      </div>
+
+      <div class="tuner">
+        <p class="label" id="tuner-label">Game tuner &middot; FM</p>
+        <div class="dial" aria-hidden="true">
+          <div class="dial-numbers"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+          <div class="dial-ticks"></div>
+          <div class="needle"></div>
+        </div>
+        <ul class="stations" aria-labelledby="tuner-label">
+          <li><span class="freq">88.1</span> <span class="name">Lane Runner</span> <span class="status">First up</span></li>
+          <li><span class="freq">94.6</span> <span class="name">Brick Burst</span> <span class="status">Coming</span></li>
+          <li><span class="freq">101.3</span> <span class="name">Moon Hop</span> <span class="status">Coming</span></li>
+          <li><span class="freq">107.9</span> <span class="name">Chopper</span> <span class="status">Coming</span></li>
+        </ul>
+      </div>
+
+      <p class="follow">Free, in your browser, no account, nothing leaves your device. Follow the build on <a href="https://github.com/ShazMoghaddam/hifi-arcade">GitHub</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="foot-inner">
+      <p class="foot-brand">Hi-Fi Arcade</p>
+      <p>Made by <a href="https://shazmoghaddam.github.io/">Shaz Moghaddam</a> in London. Code on <a href="https://github.com/ShazMoghaddam/hifi-arcade">GitHub</a>.</p>
+      <p class="legal">&copy; 2026 Shaz Moghaddam &middot; MIT licence &middot; No cookies, no tracking</p>
+    </div>
+  </footer>
+</body>
+</html>

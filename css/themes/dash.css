@@ -1,0 +1,24 @@
+/* Car dashboard look: amber glow on dark brown. Every text colour here passes WCAG AA on the surface it sits on;
+   tests/repo.test.js checks the main pairs. */
+.theme-dash {
+  --bg: #2A1D14;
+  --panel: #140E0A;
+  --edge: #4A3424;
+  --bezel: #050302;
+  --glass: #160D06;
+  --dial: #2B1F15;
+  --row: #22180F;
+  --text: #F2E6C9;
+  --muted: #C9B08C;
+  --accent: #F08A3C;
+  --accent-2: #F2C14E;
+  --on-accent: #1B120B;
+  --glow: #FFB347;
+  --glow-dim: #8A5A24;
+  --glow-soft: rgba(255, 179, 71, 0.45);
+  --needle: #E2402A;
+  --stripe-1: #E8762C;
+  --stripe-2: #E3B23C;
+  --stripe-3: #8A5A34;
+  --foot-triangle: #E8762C;
+}

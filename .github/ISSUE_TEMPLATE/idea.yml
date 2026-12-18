@@ -1,0 +1,12 @@
+name: Idea
+description: Suggest a game, a look or an improvement
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      placeholder: e.g. A frog that hops across a 70s motorway, on station 99.5.
+    validations:
+      required: true
