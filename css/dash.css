@@ -1,0 +1,447 @@
+/* The Night drive dashboard. One layout that reshapes itself: full dash on desktop, a tighter
+   dash on tablets, and on phones the screen on top with the controls stacked under it.
+
+   SPACING: one 8-point scale, used by rule rather than by eye.
+     --sp-1   4px   between parts of one control (counter drums)
+     --sp-2   8px   a label and its control; an icon and its text
+     --sp-3  12px   controls in one group (preset buttons, lamps)
+     --sp-4  16px   controls in one cluster (rocker switches)
+     --sp-5  24px   between clusters inside a panel
+     --sp-6  32px   panel padding; between the big sections of the dash
+     --sp-7  48px   the page's side margin on wide screens
+   Gaps grow with the level of grouping, so things that belong together read together.
+
+   CORNERS: a rounded shape inside another uses the outer radius minus the padding between
+   them, so the curves run parallel (see the bezel and the screen).
+
+   EDGES: the radio and the switch row share one width, so their edges line up.
+
+   MATERIALS: stitched leather on the instrument hood and inside the glovebox, walnut veneer
+   on the lower fascia and the glovebox lid, chrome on bezels and buttons, brushed alloy on
+   the radio. Wherever a 70s car would have used them. */
+
+.theme-dash {
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --page-x: clamp(var(--sp-4), 3.3vw, var(--sp-7));
+  --section-gap: clamp(var(--sp-4), 2.2vw, var(--sp-6));
+  --panel-pad: clamp(var(--sp-4), 2.6vw, var(--sp-6));
+  --control-col: 960px;
+  --label-gap: var(--sp-2);
+}
+
+body.theme-dash {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 30%, var(--vinyl-hi) 0%, transparent 70%),
+    var(--vinyl);
+}
+
+/* Fine horizontal grain, like moulded dash vinyl */
+.dash { position: relative; }
+.dash::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px); }
+
+.dash {
+  flex: 1;
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  padding: var(--section-gap) var(--page-x) var(--sp-6);
+  display: grid;
+  gap: var(--section-gap);
+  align-content: start;
+}
+
+/* ---------- Header: chrome script badge, station readout, glovebox handle ---------- */
+.dash-head { display: flex; align-items: center; gap: var(--sp-4) var(--sp-5); flex-wrap: wrap; position: relative; padding-inline: var(--sp-2); }
+.badge {
+  margin: 0;
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(36px, 4.6vw, 60px);
+  line-height: 1;
+  padding: var(--sp-1) var(--sp-3) var(--sp-3) 0;
+  background: linear-gradient(180deg, #FFF6E6 0%, #D9D2C6 40%, #7C766C 52%, #E8E2D8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.6));
+}
+.readout { margin: 0 0 0 auto; display: flex; align-items: center; gap: var(--sp-3); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+.readout-name { color: var(--amber); }
+[data-lights="day"] .readout-name { color: var(--letter); }
+.readout-rule { width: 40px; height: 2px; background: var(--hood-edge); }
+
+.glovebox-handle {
+  display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; padding: 0 var(--sp-4) 0 var(--sp-3);
+  border: 0; border-radius: 22px; cursor: pointer;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome-mid) 55%, var(--chrome-end));
+  color: var(--alloy-ink); font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  box-shadow: 0 3px 0 var(--chrome-lo), 0 6px 10px rgba(0, 0, 0, 0.45);
+}
+.handle-grip { width: 26px; height: 10px; border-radius: 5px; background: #1A1410; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.8); }
+.glovebox-handle:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--chrome-lo); }
+
+/* ---------- Binnacle: the hooded instrument cluster, in stitched leather ---------- */
+.binnacle {
+  --hood-r: 140px 140px 36px 36px / 60px 60px 36px 36px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr) minmax(0, 0.62fr);
+  align-items: center;
+  gap: clamp(var(--sp-4), 2.6vw, 40px);
+  padding: clamp(var(--sp-5), 3vw, 40px) clamp(var(--sp-5), 3.8vw, 56px);
+  background: var(--leather-grain), linear-gradient(180deg, var(--hood) 0%, var(--hood-2) 100%);
+  border-radius: var(--hood-r);
+  box-shadow: inset 0 18px 30px rgba(0, 0, 0, 0.85), inset 0 -2px 0 var(--hood-edge), 0 24px 40px rgba(0, 0, 0, 0.5);
+  color: var(--hood-ink);
+}
+/* A line of stitching follows the hood's top edge, 10px in */
+.binnacle::after {
+  content: ""; position: absolute; inset: 10px 10px auto; height: 70%; pointer-events: none;
+  border: 2px dashed var(--stitch); border-bottom: 0;
+  border-radius: 130px 130px 0 0 / 52px 52px 0 0;
+  -webkit-mask: linear-gradient(180deg, #000 30%, transparent 100%);
+  mask: linear-gradient(180deg, #000 30%, transparent 100%);
+}
+.binnacle > * { position: relative; z-index: 1; }
+
+.gauge { width: 100%; aspect-ratio: 1; }
+.gauge-speed { max-width: 300px; justify-self: center; }
+.gauge-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gauge-well { fill: #050302; }
+.gauge-face { fill: var(--gauge-face-1); stroke: var(--gauge-face-2); stroke-width: 10; }
+.gauge-major { stroke: var(--gauge-num); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.gauge-minor { stroke: var(--gauge-minor); stroke-width: 1.2; stroke-linecap: round; fill: none; }
+.gauge-red { stroke: #E2402A; stroke-width: 5; fill: none; }
+.gauge-num { fill: var(--gauge-num); font-family: var(--dash); font-size: 11px; text-anchor: middle; dominant-baseline: central; }
+.gauge-num.is-red { fill: var(--gauge-red-num); }
+.gauge-label { fill: var(--gauge-num); font-family: var(--dash); font-size: 8px; letter-spacing: 2px; text-anchor: middle; dominant-baseline: central; opacity: 0.9; }
+.gauge-needle-shape { fill: var(--needle); }
+.gauge-hub { fill: #1A120C; }
+[data-lights="night"][data-engine="on"] .gauge-svg { filter: drop-shadow(0 0 5px var(--gauge-glow)); }
+.gauge-small .gauge-num { font-size: 15px; }
+.gauge-small .gauge-label { font-size: 11px; }
+
+/* Before the key turns, the instruments sit dark */
+[data-engine="off"] .gauge-major,
+[data-engine="off"] .gauge-num,
+[data-engine="off"] .gauge-label { opacity: 0.35; }
+
+/* The centre column: lamps, screen, counters, 12 to 16px apart as one group */
+.centre { display: flex; flex-direction: column; align-items: center; gap: clamp(var(--sp-3), 1.2vw, var(--sp-4)); min-width: 0; }
+
+.lamps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.lamp { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); border-radius: 4px; background: #070504; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--lamp-ink-off); }
+.bulb { width: 10px; height: 10px; border-radius: 50%; background: var(--lamp-off); }
+.lamp.is-on { color: var(--hood-ink); }
+.lamp-best.is-on .bulb { background: #4AA3FF; box-shadow: 0 0 10px #4AA3FF; }
+.lamp-lap.is-on .bulb { background: #5BD36A; box-shadow: 0 0 10px #5BD36A; }
+.lamp-pause.is-on .bulb { background: #FFB000; box-shadow: 0 0 10px #FFB000; }
+.lamp-fuel.is-on .bulb { background: #FF3B2F; box-shadow: 0 0 10px #FF3B2F; }
+
+/* Chrome bezel: the screen's corner radius is the bezel's minus its padding */
+.bezel {
+  --bezel-r: 30px; --bezel-pad: var(--sp-2);
+  position: relative; width: 100%; max-width: 640px; padding: var(--bezel-pad); border-radius: var(--bezel-r);
+  background: linear-gradient(180deg, var(--chrome-hi) 0%, var(--chrome-mid) 45%, var(--chrome-lo) 55%, var(--chrome-end) 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+}
+.screen {
+  display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: calc(var(--bezel-r) - var(--bezel-pad)); background: var(--glass);
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  box-shadow: inset 0 0 0 6px #050302;
+}
+.screen-fx { position: absolute; inset: var(--bezel-pad); border-radius: calc(var(--bezel-r) - var(--bezel-pad)); pointer-events: none; box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.9), inset 0 0 0 6px #050302; }
+[data-glow="on"] .screen-fx {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 4px),
+    radial-gradient(ellipse at 50% 40%, rgba(255, 179, 71, 0.10), transparent 65%);
+}
+[data-glow="on"][data-engine="on"] .screen { filter: drop-shadow(0 0 6px rgba(255, 179, 71, 0.25)); }
+
+/* Score and best are one matched pair: same drums, same height, centred under the screen */
+.counters { align-self: stretch; display: flex; align-items: flex-end; gap: var(--sp-5); flex-wrap: wrap; justify-content: center; }
+.counter { display: flex; flex-direction: column; gap: var(--label-gap); }
+.counter-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--hood-ink); }
+
+/* Tape counter: each digit a drum that rolls */
+.tape {
+  --cell-w: 30px; --cell-h: 44px;
+  display: flex; gap: var(--sp-1); padding: var(--sp-1); border-radius: 6px; background: #0A0705;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 2px var(--chrome-lo), 0 0 0 3px var(--chrome-end);
+}
+.tape-cell {
+  width: var(--cell-w); height: var(--cell-h); overflow: hidden; border-radius: 2px;
+  background: linear-gradient(180deg, #050505 0%, #2A2A28 22%, #3B3B38 50%, #2A2A28 78%, #050505 100%);
+}
+.tape-strip { display: flex; flex-direction: column; transform: translateY(calc(var(--d, 0) * -10%)); transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.tape-strip > span { height: var(--cell-h); display: flex; align-items: center; justify-content: center; font-family: var(--drum); font-weight: 500; font-size: calc(var(--cell-h) * 0.68); line-height: 1; color: #F4EFE4; }
+
+.side-gauges { display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); }
+.side-gauges .gauge { max-width: 180px; }
+
+/* ---------- Fascia: the walnut panel that carries the radio and the switches ---------- */
+.fascia {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-6);
+  padding: var(--panel-pad);
+  border-radius: 20px;
+  background: var(--walnut);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 190, 0.18), inset 0 -3px 6px rgba(0, 0, 0, 0.45), 0 18px 30px rgba(0, 0, 0, 0.45);
+  color: var(--fascia-ink);
+}
+/* Chrome trim strip along the top edge of the wood */
+.fascia::before { content: ""; position: absolute; left: var(--sp-5); right: var(--sp-5); top: 0; height: 3px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, transparent, var(--chrome-end) 8%, var(--chrome-hi) 50%, var(--chrome-end) 92%, transparent); }
+
+/* ---------- Radio: brushed alloy faceplate set into the walnut ---------- */
+.radio {
+  width: min(100%, var(--control-col));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: 8px;
+  background: repeating-linear-gradient(90deg, var(--alloy-1) 0 1px, var(--alloy-2) 1px 2px, var(--alloy-3) 2px 4px);
+  box-shadow: 0 0 0 2px var(--chrome-lo), 0 0 0 4px var(--chrome-end), 0 0 0 7px rgba(0, 0, 0, 0.35), 0 10px 18px rgba(0, 0, 0, 0.5);
+  color: var(--alloy-ink);
+}
+
+.knob { display: flex; flex-direction: column; align-items: center; gap: var(--label-gap); min-width: 64px; padding: 0; border: 0; background: none; cursor: pointer; }
+.knob-cap {
+  position: relative; display: block; width: 72px; height: 72px; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #2A2420 0deg 4deg, #3A332D 4deg 8deg);
+  box-shadow: 0 0 0 4px #E8E3DA, 0 0 0 6px #6E685F, 0 6px 10px rgba(0, 0, 0, 0.5);
+  transform: rotate(var(--turn, 0deg)); transition: transform 0.25s ease;
+}
+.knob-mark { position: absolute; left: calc(50% - 2px); top: var(--sp-2); width: 4px; height: 16px; border-radius: 2px; background: var(--amber); }
+.knob-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; }
+.knob-volume[aria-pressed="false"] .knob-cap { --turn: -130deg; }
+.knob-volume[aria-pressed="false"] .knob-mark { background: #6E685F; }
+
+.radio-centre { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+
+.dial {
+  --dial-inset: 54px;
+  position: relative; height: 72px; border-radius: 4px; background: var(--dial-bg);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9); overflow: hidden; cursor: ew-resize; touch-action: none;
+  color: var(--dial-ink);
+}
+.dial.is-dragging { cursor: grabbing; }
+.dial-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 120% at 30% 50%, rgba(255, 179, 71, 0.16), transparent 70%); }
+[data-lights="day"] .dial-glow, [data-engine="off"] .dial-glow { display: none; }
+.dial-scale { position: absolute; top: var(--sp-2); left: var(--dial-inset); right: var(--dial-inset); height: 14px; font-size: 10px; letter-spacing: 1px; }
+.dial-num { position: absolute; left: calc(var(--pos) * 100%); transform: translateX(-50%); line-height: 1; }
+.dial-scale .dial-unit { position: absolute; right: calc(var(--dial-inset) * -1 + var(--sp-2)); width: auto; font-size: 8px; opacity: 0.8; }
+.dial-ticks { position: absolute; left: var(--dial-inset); right: var(--dial-inset); top: 25px; height: 14px; }
+.dial-tick { position: absolute; left: calc(var(--pos) * 100%); top: 3px; width: 1px; height: 8px; margin-left: -0.5px; background: var(--dial-ink); opacity: 0.65; }
+.dial-tick.is-major { top: 0; height: 14px; width: 2px; margin-left: -1px; opacity: 1; }
+.dial-names { position: absolute; left: var(--dial-inset); right: var(--dial-inset); bottom: var(--sp-2); height: 14px; }
+.dial-name { position: absolute; left: calc(var(--pos) * 100%); transform: translateX(-50%); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; }
+.dial-name.is-first { transform: none; }
+.dial-name.is-last { transform: translateX(-100%); }
+.dial-needle {
+  position: absolute; top: 22px; bottom: 24px; width: 3px; border-radius: 2px;
+  left: calc(var(--dial-inset) + var(--pos, 0) * (100% - var(--dial-inset) * 2) - 1.5px);
+  background: #FF3B1F; box-shadow: 0 0 8px #FF3B1F;
+}
+[data-engine="off"] .dial-scale, [data-engine="off"] .dial-names { opacity: 0.4; }
+
+.presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+.preset {
+  min-height: 48px; border: 0; border-radius: 4px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  background: linear-gradient(180deg, #F6F3EC 0%, #CFC9BF 60%, #A49E94 100%);
+  box-shadow: 0 4px 0 #6E685F, 0 6px 8px rgba(0, 0, 0, 0.4);
+  color: var(--alloy-ink); font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.preset-n { font-family: var(--drum); font-size: 18px; letter-spacing: 0; }
+.preset-short { display: none; }
+.preset[aria-pressed="true"], .preset:active {
+  background: linear-gradient(180deg, #A9A399 0%, #D2CCC2 100%);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45);
+  transform: translateY(3px);
+}
+
+/* ---------- Console: the switch row on the walnut, the same width as the radio ---------- */
+.console {
+  width: min(100%, var(--control-col));
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-5) var(--sp-6); flex-wrap: wrap;
+}
+
+.steer { display: none; align-items: center; gap: var(--sp-4); }
+/* Wood-rim steering buttons, like a 70s wood-rim wheel, with a chrome edge */
+.steer-btn {
+  width: 84px; height: 84px; border: 7px solid transparent; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(circle at 40% 35%, #4A423A, #1A1512) padding-box,
+    conic-gradient(from 20deg, #8A5630, #4A2C17, #7A4A26, #3D2412, #8A5630, #5C3920, #8A5630) border-box;
+  box-shadow: 0 0 0 2px var(--chrome-end), 0 8px 14px rgba(0, 0, 0, 0.6);
+}
+.steer-btn svg { width: 30px; height: 30px; fill: none; stroke: var(--amber); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.steer-btn:active { transform: scale(0.96); }
+.start-btn {
+  min-height: 44px; padding: 0 var(--sp-5); border: 0; border-radius: 22px; cursor: pointer;
+  background: linear-gradient(180deg, #F6F3EC, #A49E94); box-shadow: 0 4px 0 var(--chrome-lo);
+  color: var(--alloy-ink); font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+}
+.start-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--chrome-lo); }
+
+.rockers { display: flex; gap: var(--sp-5); }
+.rocker { display: flex; flex-direction: column; align-items: center; gap: var(--label-gap); min-width: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
+.rocker-body { display: flex; flex-direction: column; gap: 3px; width: 40px; height: 56px; padding: var(--sp-1); border-radius: 6px; background: #0A0705; box-shadow: 0 0 0 2px #2A170B, 0 0 0 3px rgba(255, 220, 170, 0.15); }
+.rocker-body span { flex: 1; border-radius: 2px; background: var(--lamp-off); transition: background 0.1s; }
+.rocker-body span:last-child { background: #3A2C20; }
+.rocker[aria-pressed="true"] .rocker-body span:first-child { background: var(--rocker-lit); box-shadow: 0 0 10px rgba(255, 179, 71, 0.7); }
+.rocker[aria-pressed="true"] .rocker-body span:last-child { background: var(--lamp-off); }
+.rocker-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; }
+
+.look { display: flex; align-items: center; gap: var(--sp-3); }
+.look-knob {
+  position: relative; width: 52px; height: 52px; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 40% 35%, #4A423A, #1A1512);
+  box-shadow: 0 0 0 3px var(--chrome-end), 0 6px 10px rgba(0, 0, 0, 0.5);
+}
+.look-knob .knob-mark { top: var(--sp-1); height: 18px; }
+.look-knob.is-wiggle { animation: wiggle 0.4s ease; }
+@keyframes wiggle { 30% { transform: rotate(22deg); } 60% { transform: rotate(-6deg); } }
+.look-stops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--fascia-muted); }
+.look-stops .is-on { color: var(--amber); }
+.look-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--fascia-muted); }
+
+.meters { display: flex; align-items: flex-end; gap: var(--sp-3); }
+.meter { display: flex; flex-direction: column; gap: var(--label-gap); }
+.meter-label, .meter-unit { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--fascia-muted); }
+.meters .tape { --cell-w: 16px; --cell-h: 24px; gap: 2px; padding: 3px; }
+#trip .tape-cell:last-child { background: linear-gradient(180deg, #2A0A05, #6A1C10 50%, #2A0A05); }
+
+/* ---------- Ignition: turn the key ---------- */
+.ignition {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--sp-5);
+  background: radial-gradient(ellipse at 50% 45%, rgba(14, 10, 7, 0.9), rgba(5, 3, 2, 0.97));
+  transition: opacity 0.6s ease 0.9s, visibility 0s linear 1.5s;
+}
+.ignition.is-gone { opacity: 0; visibility: hidden; }
+.ignition-inner { display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); text-align: center; max-width: 420px; }
+.ignition-badge { margin: 0; font-family: var(--script); font-size: clamp(44px, 9vw, 72px); line-height: 1; padding-bottom: var(--sp-3); background: linear-gradient(180deg, #FFF6E6 0%, #D9D2C6 40%, #7C766C 52%, #E8E2D8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.key { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); padding: var(--sp-2); border: 0; background: none; cursor: pointer; color: #E9DCC0; }
+.key-barrel {
+  position: relative; display: block; width: 168px; height: 168px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #3A332D 0 38%, #14100C 39% 41%, transparent 42%), linear-gradient(180deg, #F4F1EA, #8E887E 45%, #5D574F 55%, #D9D4CB);
+  box-shadow: 0 0 0 6px #0B0806, 0 16px 30px rgba(0, 0, 0, 0.7);
+}
+.key-marks { position: absolute; inset: 0; }
+.key-marks span { position: absolute; left: 50%; top: 50%; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #1E1711; }
+.key-marks span:nth-child(1) { transform: translate(-50%, -50%) rotate(-60deg) translateY(-70px) rotate(60deg); }
+.key-marks span:nth-child(2) { transform: translate(-50%, -50%) rotate(-20deg) translateY(-70px) rotate(20deg); }
+.key-marks span:nth-child(3) { transform: translate(-50%, -50%) rotate(20deg) translateY(-70px) rotate(-20deg); }
+.key-marks span:nth-child(4) { transform: translate(-50%, -50%) rotate(60deg) translateY(-70px) rotate(-60deg); color: #9A2A12; }
+.key-blade {
+  position: absolute; left: calc(50% - 12px); top: calc(50% - 50px); width: 24px; height: 100px; border-radius: 12px 12px 6px 6px;
+  background: linear-gradient(90deg, #8E887E, #F4F1EA 45%, #A49E94);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+  transform: rotate(-60deg); transition: transform 0.5s cubic-bezier(0.4, 1.5, 0.6, 1);
+}
+.key-blade::after { content: ""; position: absolute; left: 7px; right: 7px; top: 14px; height: 30px; border-radius: 4px; background: #5D574F; }
+.key:hover .key-blade, .key:focus-visible .key-blade { transform: rotate(-48deg); }
+.key.is-turned .key-blade { transform: rotate(60deg); }
+.key-label { font-size: 13px; letter-spacing: 4px; text-transform: uppercase; color: #FFB347; }
+.ignition-note { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.6; color: #C9B08C; }
+
+/* ---------- Glovebox: walnut lid, leather-lined inside ---------- */
+.glovebox {
+  --gb-pad: var(--sp-6);
+  width: min(560px, calc(100% - var(--sp-6))); max-height: min(86vh, 760px); padding: 0; border: 0; border-radius: 14px; overflow: hidden;
+  background: #241A12; color: #E9DCC0; font-family: var(--mono); font-size: 14px; line-height: 1.6;
+  box-shadow: 0 0 0 3px #0B0806, 0 30px 60px rgba(0, 0, 0, 0.7);
+}
+.glovebox::backdrop { background: rgba(5, 3, 2, 0.7); }
+.glovebox[open] { animation: drop 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); transform-origin: top center; }
+@keyframes drop { from { transform: perspective(900px) rotateX(-70deg); opacity: 0; } }
+.glovebox-lid { height: 40px; display: grid; place-items: center; background: var(--walnut); border-bottom: 3px solid #1A0E06; }
+.glovebox-inner {
+  padding: var(--sp-5) var(--gb-pad) var(--gb-pad); overflow: auto; max-height: calc(min(86vh, 760px) - 40px);
+  background: var(--leather-grain), #241A12;
+}
+.glovebox h2 { margin: 0 0 var(--sp-4); font-family: var(--script); font-weight: 400; font-size: 40px; line-height: 1; color: #FFB347; }
+.glovebox h3 { margin: 0 0 var(--sp-2); font-family: var(--dash); font-weight: 400; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #C9B08C; }
+.gb-section { padding: var(--sp-4) 0; border-top: 2px dashed var(--stitch); }
+.gb-section p, .gb-section ul { margin: 0; }
+.gb-section ul { padding-left: var(--sp-5); }
+.gb-section li + li { margin-top: var(--sp-1); }
+.gb-toggle, .gb-looks label { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; }
+.gb-toggle input, .gb-looks input { width: 20px; height: 20px; accent-color: #E8762C; }
+.gb-looks { margin: 0; padding: 0; border: 0; }
+.gb-looks .is-soon { color: #A8916F; }
+.gb-looks em { font-style: normal; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.gb-button, .gb-close {
+  min-height: 44px; margin-top: var(--sp-3); padding: 0 var(--sp-5); border: 0; border-radius: 22px; cursor: pointer;
+  background: linear-gradient(180deg, #F6F3EC, #A49E94); color: #1E1711; box-shadow: 0 3px 0 #5D574F;
+  font-family: var(--dash); font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+}
+.gb-close { width: 100%; margin-top: var(--sp-4); background: linear-gradient(180deg, #FFC46B, #E8762C); }
+
+/* ---------- Tablets and small laptops ---------- */
+@media (max-width: 1100px) {
+  .binnacle { grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr) minmax(0, 0.55fr); }
+  .lamps { display: none; }
+  .knob-cap { width: 60px; height: 60px; }
+  .radio { gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); }
+}
+
+/* Touch screens get steering buttons in the console */
+@media (pointer: coarse), (max-width: 900px) {
+  .steer { display: flex; }
+}
+
+/* ---------- Phones: screen on top, instruments under it, radio, then the controls ---------- */
+@media (max-width: 700px) {
+  .dash { padding-top: var(--sp-4); }
+  .dash-head { padding-inline: 0; }
+  .readout { margin-left: 0; order: 3; width: 100%; justify-content: space-between; }
+  .readout-rule { flex: 1; }
+  .glovebox-handle { margin-left: auto; }
+  .binnacle {
+    --hood-r: 26px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "screen screen" "counters gauges";
+    padding: var(--sp-4); gap: var(--sp-4);
+  }
+  .binnacle::after { inset: 6px 6px auto; border-radius: 20px 20px 0 0; height: 40%; }
+  .gauge-speed { display: none; }
+  .centre { display: contents; }
+  .bezel { --bezel-r: 22px; --bezel-pad: 6px; grid-area: screen; max-width: none; }
+  .counters { grid-area: counters; justify-content: flex-start; }
+  .counter-small { display: none; }
+  .tape { --cell-w: 20px; --cell-h: 32px; }
+  .binnacle { column-gap: var(--sp-3); }
+  .side-gauges { grid-area: gauges; flex-direction: row; gap: var(--sp-2); }
+  .side-gauges .gauge { width: 76px; }
+  .fascia { gap: var(--sp-5); padding: var(--sp-3) var(--sp-3) var(--sp-5); border-radius: 18px; }
+  .radio { grid-template-columns: minmax(0, 1fr); padding: var(--sp-2); gap: var(--sp-2); }
+  .knob { display: none; }
+  .dial { --dial-inset: 18px; height: 52px; }
+  .dial-scale { top: 5px; font-size: 9px; }
+  .dial-scale .dial-unit { display: none; }
+  .dial-ticks { top: auto; bottom: 5px; height: 12px; }
+  .dial-tick { top: 4px; height: 6px; }
+  .dial-names { display: none; }
+  .dial-needle { top: 18px; bottom: 4px; }
+  .presets { gap: var(--sp-2); }
+  .preset { flex-direction: column; gap: 2px; min-height: 52px; }
+  .preset-name { display: none; }
+  .preset-short { display: block; font-size: 9px; letter-spacing: 1px; }
+  .console { justify-content: center; gap: var(--sp-5); }
+  .steer { width: 100%; justify-content: space-between; padding-inline: var(--sp-2); }
+  .rockers { gap: var(--sp-4); }
+}
+
+/* Short landscape phones: keep the screen big, drop the extras */
+@media (max-height: 520px) and (orientation: landscape) {
+  .lamps, .counter-small { display: none; }
+  .binnacle { padding-block: var(--sp-4); }
+  .bezel { max-width: 420px; }
+}

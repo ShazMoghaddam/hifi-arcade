@@ -11,7 +11,8 @@ test("every standard repo file is present", () => {
   const files = [
     "README.md", "CHANGELOG.md", "LICENSE", "SECURITY.md", "CONTRIBUTING.md", ".nojekyll",
     ".github/dependabot.yml", ".github/workflows/checks.yml", ".github/pull_request_template.md",
-    "assets/fonts/OFL-righteous.txt", "assets/fonts/OFL-vt323.txt", "assets/fonts/OFL-space-mono.txt",
+    "assets/fonts/OFL-michroma.txt", "assets/fonts/OFL-oswald.txt", "assets/fonts/APACHE-yellowtail.txt",
+    "assets/fonts/OFL-vt323.txt", "assets/fonts/OFL-space-mono.txt",
   ];
   for (const file of files) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `missing ${file}`);
 });
@@ -27,13 +28,13 @@ test("the page loads nothing from other sites and has no inline scripts or style
   for (const url of loads) assert.ok(!/^(https?:)?\/\//.test(url), `outside resource: ${url}`);
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), "inline script found");
   assert.ok(!/\sstyle="/.test(html), "inline style found");
-  for (const css of ["css/base.css", "css/themes/dash.css"]) {
+  for (const css of ["css/base.css", "css/themes/dash.css", "css/dash.css"]) {
     assert.ok(!/url\(["']?(https?:)?\/\//.test(read(css)), `outside url() in ${css}`);
   }
 });
 
 test("no emojis and no em dashes in the page or the docs", () => {
-  for (const file of ["index.html", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md"]) {
+  for (const file of ["index.html", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "js/main.js", "js/audio.js", "js/storage.js", "js/dash/screen.js", "js/dash/tuner.js", "js/dash/gauge.js", "js/dash/tape.js", "js/dash/stations.js", "js/dash/dial-math.js"]) {
     const text = read(file);
     assert.ok(!text.includes("\u2014"), `em dash in ${file}`);
     assert.ok(!/\p{Extended_Pictographic}/u.test(text.replace(/[\u00a9\u00ae]/g, "")), `emoji in ${file}`);
@@ -51,16 +52,25 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-test("the car dashboard look's text colours pass WCAG AA (4.5:1)", () => {
+const themeVars = (css, selector) => {
+  const block = css.slice(css.indexOf(selector)).split("}")[0];
+  return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
+};
+
+test("the car dashboard's text colours pass WCAG AA (4.5:1), at night and by day", () => {
   const css = read("css/themes/dash.css");
-  const v = Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
+  const night = themeVars(css, ".theme-dash {");
+  const day = { ...night, ...themeVars(css, '.theme-dash[data-lights="day"]') };
   const pairs = [
-    ["text", "bg"], ["text", "panel"], ["text", "row"], ["muted", "bg"], ["muted", "panel"],
-    ["accent", "bg"], ["accent", "panel"], ["on-accent", "accent"], ["glow", "glass"], ["text", "dial"],
+    ["letter", "vinyl"], ["muted", "vinyl"], ["link", "vinyl"], ["brand-ink", "vinyl"],
+    ["hood-ink", "hood"], ["hood-ink", "hood-2"], ["gauge-num", "gauge-face-1"], ["gauge-num", "gauge-face-2"],
+    ["gauge-red-num", "gauge-face-1"], ["fascia-ink", "walnut-light"], ["fascia-muted", "walnut-light"], ["fascia-ink", "walnut-dark"], ["dial-ink", "dial-bg"], ["alloy-ink", "alloy-1"], ["alloy-ink", "alloy-2"],
   ];
-  for (const [fg, bg] of pairs) {
-    const ratio = contrast(v[fg], v[bg]);
-    assert.ok(ratio >= 4.5, `${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
+  for (const [name, v] of [["night", night], ["day", day]]) {
+    for (const [fg, bg] of pairs) {
+      const ratio = contrast(v[fg], v[bg]);
+      assert.ok(ratio >= 4.5, `${name}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
+    }
   }
 });
 

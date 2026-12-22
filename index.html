@@ -6,48 +6,175 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Hi-Fi Arcade: retro games for any screen</title>
-  <meta name="description" content="Simple, retro arcade games dressed as 60s and 70s hardware. Free, in your browser, on any screen. Tuning in soon.">
-  <meta name="theme-color" content="#2A1D14">
+  <meta name="description" content="Simple, retro arcade games inside a 70s car dashboard. Turn the key, tune the radio, pick a game. Free, in your browser, on any screen.">
+  <meta name="theme-color" content="#17110C">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/righteous.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/yellowtail.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/themes/dash.css">
+  <link rel="stylesheet" href="css/dash.css">
+  <script type="module" src="js/main.js"></script>
 </head>
-<body class="theme-dash">
-  <a class="skip" href="#main">Skip to content</a>
+<body class="theme-dash" data-lights="night" data-glow="on" data-engine="off">
+  <a class="skip" href="#main">Skip to the dashboard</a>
 
-  <main id="main" class="stage">
-    <section class="device" aria-labelledby="title">
-      <header class="device-head">
-        <h1 id="title" class="brand">Hi-Fi Arcade</h1>
-        <div class="stripes" aria-hidden="true"><span></span><span></span><span></span></div>
-      </header>
+  <main id="main" class="dash">
+    <header class="dash-head">
+      <h1 class="badge">Hi-Fi Arcade</h1>
+      <p class="readout"><span class="readout-freq" id="readout-freq">FM 88.1</span><span class="readout-rule" aria-hidden="true"></span><span class="readout-name" id="readout-name">Lane Runner</span></p>
+      <button class="glovebox-handle" id="open-glovebox" type="button" aria-haspopup="dialog">
+        <span class="handle-grip" aria-hidden="true"></span><span>Glovebox</span>
+      </button>
+    </header>
 
-      <div class="screen">
-        <p class="lcd"><span class="lcd-dim" aria-hidden="true">88.1</span> On air soon</p>
-        <p class="screen-line">Simple, retro games for any screen.<br>Tuning in now.</p>
-        <div class="scanlines" aria-hidden="true"></div>
-      </div>
+    <section class="binnacle" aria-label="Instruments">
+      <div class="gauge gauge-speed" id="g-speed" role="img" aria-label="Speedometer"></div>
 
-      <div class="tuner">
-        <p class="label" id="tuner-label">Game tuner &middot; FM</p>
-        <div class="dial" aria-hidden="true">
-          <div class="dial-numbers"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
-          <div class="dial-ticks"></div>
-          <div class="needle"></div>
-        </div>
-        <ul class="stations" aria-labelledby="tuner-label">
-          <li><span class="freq">88.1</span> <span class="name">Lane Runner</span> <span class="status">First up</span></li>
-          <li><span class="freq">94.6</span> <span class="name">Brick Burst</span> <span class="status">Coming</span></li>
-          <li><span class="freq">101.3</span> <span class="name">Moon Hop</span> <span class="status">Coming</span></li>
-          <li><span class="freq">107.9</span> <span class="name">Chopper</span> <span class="status">Coming</span></li>
+      <div class="centre">
+        <ul class="lamps" aria-label="Warning lights">
+          <li class="lamp lamp-best" data-lamp="best"><span class="bulb" aria-hidden="true"></span>Best</li>
+          <li class="lamp lamp-lap" data-lamp="lap"><span class="bulb" aria-hidden="true"></span>Lap</li>
+          <li class="lamp lamp-pause" data-lamp="pause"><span class="bulb" aria-hidden="true"></span>Pause</li>
+          <li class="lamp lamp-fuel" data-lamp="fuel"><span class="bulb" aria-hidden="true"></span>Low fuel</li>
         </ul>
+
+        <div class="bezel">
+          <canvas class="screen" id="screen" role="img" aria-label="Game screen"></canvas>
+          <div class="screen-fx" aria-hidden="true"></div>
+        </div>
+
+        <div class="counters">
+          <div class="counter"><span class="counter-label" id="score-label">Score</span><div id="tape-score"></div></div>
+          <div class="counter counter-small"><span class="counter-label">Best</span><div id="tape-best"></div></div>
+        </div>
       </div>
 
-      <p class="follow">Free, in your browser, no account, nothing leaves your device. Follow the build on <a href="https://github.com/ShazMoghaddam/hifi-arcade">GitHub</a>.</p>
+      <div class="side-gauges">
+        <div class="gauge gauge-small" id="g-fuel" role="img" aria-label="Fuel gauge: lives left"></div>
+        <div class="gauge gauge-small" id="g-heat" role="img" aria-label="Heat gauge: level"></div>
+      </div>
     </section>
+
+    <div class="fascia">
+    <section class="radio" aria-label="Radio: each station is a game">
+      <button class="knob knob-volume" id="volume" type="button" aria-pressed="true">
+        <span class="knob-cap" aria-hidden="true"><span class="knob-mark"></span></span>
+        <span class="knob-label">Volume</span>
+      </button>
+
+      <div class="radio-centre">
+        <div class="dial" id="dial" role="slider" tabindex="0" aria-label="FM tuner" aria-valuemin="88" aria-valuemax="108" aria-valuenow="88.1">
+          <div class="dial-glow" aria-hidden="true"></div>
+          <div class="dial-scale" id="dial-scale" aria-hidden="true"><span class="dial-unit">MHz</span></div>
+          <div class="dial-ticks" id="dial-ticks" aria-hidden="true"></div>
+          <div class="dial-names" id="dial-names" aria-hidden="true"></div>
+          <div class="dial-needle" id="needle" aria-hidden="true"></div>
+        </div>
+        <div class="presets" role="group" aria-label="Preset buttons">
+          <button class="preset" type="button" aria-pressed="false"><span class="preset-n">1</span><span class="preset-name">Lane Runner</span><span class="preset-short" aria-hidden="true">Lane</span></button>
+          <button class="preset" type="button" aria-pressed="false"><span class="preset-n">2</span><span class="preset-name">Brick Burst</span><span class="preset-short" aria-hidden="true">Brick</span></button>
+          <button class="preset" type="button" aria-pressed="false"><span class="preset-n">3</span><span class="preset-name">Moon Hop</span><span class="preset-short" aria-hidden="true">Moon</span></button>
+          <button class="preset" type="button" aria-pressed="false"><span class="preset-n">4</span><span class="preset-name">Chopper</span><span class="preset-short" aria-hidden="true">Chop</span></button>
+        </div>
+      </div>
+
+      <button class="knob knob-tune" id="seek" type="button" aria-label="Seek: tune to the next station">
+        <span class="knob-cap" aria-hidden="true"><span class="knob-mark"></span></span>
+        <span class="knob-label" aria-hidden="true">Tune</span>
+      </button>
+    </section>
+
+    <section class="console" aria-label="Controls">
+      <div class="steer">
+        <button class="steer-btn" id="steer-left" type="button" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button>
+        <button class="start-btn" id="start" type="button">Start</button>
+        <button class="steer-btn" id="steer-right" type="button" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
+      </div>
+
+      <div class="rockers">
+        <button class="rocker" type="button" data-setting="sound" aria-pressed="true"><span class="rocker-body" aria-hidden="true"><span></span><span></span></span><span class="rocker-label">Sound</span></button>
+        <button class="rocker" type="button" data-setting="glow" aria-pressed="true"><span class="rocker-body" aria-hidden="true"><span></span><span></span></span><span class="rocker-label">Screen glow</span></button>
+        <button class="rocker" type="button" data-setting="lights" aria-pressed="true"><span class="rocker-body" aria-hidden="true"><span></span><span></span></span><span class="rocker-label">Lights</span></button>
+      </div>
+
+      <div class="look">
+        <button class="look-knob" id="look" type="button" aria-describedby="look-note"><span class="knob-mark" aria-hidden="true"></span><span class="visually-hidden">Look: Dash</span></button>
+        <ul class="look-stops" aria-hidden="true"><li class="is-on">Dash</li><li>TV</li><li>Pocket</li></ul>
+        <span class="look-label" id="look-note">Look</span>
+      </div>
+
+      <div class="meters">
+        <div class="meter"><span class="meter-label">Odo</span><div id="odo"></div></div>
+        <div class="meter"><span class="meter-label">Trip</span><div id="trip"></div></div>
+        <span class="meter-unit">km</span>
+      </div>
+    </section>
+    </div>
+
+    <p class="status visually-hidden" id="status" role="status" aria-live="polite"></p>
   </main>
+
+  <div class="ignition" id="ignition">
+    <div class="ignition-inner">
+      <p class="ignition-badge" aria-hidden="true">Hi-Fi Arcade</p>
+      <button class="key" id="key" type="button">
+        <span class="key-barrel" aria-hidden="true">
+          <span class="key-marks"><span>Off</span><span>Acc</span><span>On</span><span>Start</span></span>
+          <span class="key-blade"></span>
+        </span>
+        <span class="key-label">Turn the key</span>
+      </button>
+      <p class="ignition-note">Sound comes on with the engine. Turn it off any time with the Sound switch.</p>
+    </div>
+  </div>
+
+  <dialog class="glovebox" id="glovebox" aria-labelledby="glovebox-title">
+    <div class="glovebox-lid" aria-hidden="true"><span class="handle-grip"></span></div>
+    <div class="glovebox-inner">
+      <h2 id="glovebox-title">Glovebox</h2>
+
+      <section class="gb-section" aria-labelledby="gb-settings">
+        <h3 id="gb-settings">Settings</h3>
+        <label class="gb-toggle"><input type="checkbox" data-setting="sound"> Sound</label>
+        <label class="gb-toggle"><input type="checkbox" data-setting="glow"> Screen glow and scanlines</label>
+        <label class="gb-toggle"><input type="checkbox" data-setting="lights"> Night lights (off for the day look)</label>
+      </section>
+
+      <section class="gb-section" aria-labelledby="gb-look">
+        <h3 id="gb-look">Look</h3>
+        <fieldset class="gb-looks">
+          <legend class="visually-hidden">Choose a look</legend>
+          <label><input type="radio" name="look" value="dash" checked> Car dashboard</label>
+          <label class="is-soon"><input type="radio" name="look" value="tv" disabled> Woodgrain TV <em>coming soon</em></label>
+          <label class="is-soon"><input type="radio" name="look" value="pocket" disabled> Pocket handheld <em>coming soon</em></label>
+        </fieldset>
+      </section>
+
+      <section class="gb-section" aria-labelledby="gb-trip">
+        <h3 id="gb-trip">Trip</h3>
+        <p>Odometer: <span id="gb-odo">0</span> km. Trip: <span id="gb-trip-km">0</span> km.</p>
+        <button class="gb-button" id="reset-trip" type="button">Reset the trip</button>
+      </section>
+
+      <section class="gb-section" aria-labelledby="gb-controls">
+        <h3 id="gb-controls">Controls</h3>
+        <ul>
+          <li>Steer: left and right arrow keys, or the steering buttons.</li>
+          <li>Pick a game: press a preset button, or drag the dial. Focus the dial and use the arrow keys to tune.</li>
+          <li>The Tune knob seeks to the next station. Some stations aren't on a preset.</li>
+        </ul>
+      </section>
+
+      <section class="gb-section" aria-labelledby="gb-credits">
+        <h3 id="gb-credits">Credits</h3>
+        <p>Made by <a href="https://shazmoghaddam.github.io/">Shaz Moghaddam</a> in London. Code on <a href="https://github.com/ShazMoghaddam/hifi-arcade">GitHub</a>. Fonts: Michroma, Oswald, VT323 and Space Mono (SIL OFL), Yellowtail (Apache 2.0).</p>
+      </section>
+
+      <button class="gb-close" id="close-glovebox" type="button">Close the glovebox</button>
+    </div>
+  </dialog>
 
   <footer class="site-foot">
     <div class="foot-inner">

@@ -5,7 +5,7 @@
 [![Checks](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml/badge.svg)](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-E8762C.svg)](LICENSE)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-E3B23C.svg)
-![Status](https://img.shields.io/badge/status-tuning%20in-8A5A34.svg)
+![Status](https://img.shields.io/badge/status-dashboard%20built-8A5A34.svg)
 
 **[Open Hi-Fi Arcade](https://shazmoghaddam.github.io/hifi-arcade/)**
 
@@ -13,8 +13,42 @@ Hi-Fi Arcade is a set of small, Atari-style games that live inside retro devices
 TV and a pocket handheld. The code is modern, but everything you see feels of its era: the device, the fonts, the
 layout, the colours and the sound. You pick a game by tuning an FM dial, where every station is a game.
 
-> **Status: v0.0.1, the repo is set up.** The live page is a holding screen in the car dashboard look. The first
-> game, Lane Runner, is being built next. Follow along in the [changelog](CHANGELOG.md).
+> **Status: v0.0.2, the dashboard is built.** Turn the key and the whole car dashboard works: tuner, presets,
+> gauges, switches and glovebox. Each station shows a demo or title card for now. The first game, Lane Runner, is
+> next. Follow along in the [changelog](CHANGELOG.md).
+
+## The dashboard: Night drive
+
+A 70s dashboard at night, glowing amber. Everything on it works.
+
+It's built from the materials a 70s car used: a **stitched leather** instrument hood, a **walnut veneer** fascia
+with a chrome trim strip, a **brushed alloy** radio, **chrome** bezels and push buttons, and **wood-rim** steering
+buttons on touch screens. All of it is drawn in CSS, so there are no image files to download.
+
+| Part | What it does |
+|---|---|
+| **Ignition** | Turn the key to start. The starter whirrs, the warning lamps light for a bulb check, and the needles sweep up and back. This first tap also switches sound on, which browsers require. |
+| **FM tuner** | Every station is a game. Drag the dial, scroll it, or focus it and use the arrow keys. Between stations you get static, on the screen and in the speaker. |
+| **Preset buttons** | Four chrome buttons, one per game. Press one and the needle slides across with a clunk. |
+| **Tune knob** | Seeks to the next station. Not every station is on a preset: there's one to find on the dial. |
+| **Gauges** | Speed, fuel (your lives) and heat (the level). Needles move with a little weight and land exactly on the marks. |
+| **Tape counters** | Score and best score on rolling counter drums. |
+| **Warning lamps** | Blue: beating your best. Green: lap complete. Amber: paused. Red: last life. |
+| **Rocker switches** | Sound, screen glow and scanlines, and the lights. Lights off gives the day look: sunlit vinyl and cream dials. |
+| **Look knob** | Dash, TV and Pocket. The TV and Pocket looks are coming. |
+| **Odometer and trip** | The odometer counts every kilometre you've ever driven, saved on your device. The trip counts this session. |
+| **Glovebox** | Settings, looks, the trip reset, controls and credits, in a glovebox that drops open. |
+
+### Sounds, all made in code
+
+| When | Sound |
+|---|---|
+| Turning the key | Starter motor whirr, then the engine catches and idles quietly |
+| Tuning | Static that clears as a station comes in |
+| Preset buttons | A heavy mechanical clunk |
+| Switches and knobs | Short ticks and detent clicks |
+| Glovebox | A latch |
+| Finding the hidden station | A two-tone chime |
 
 ## The plan
 
@@ -41,11 +75,14 @@ Every game needs one or two inputs, so it plays the same with keys, touch or a g
 
 ### Build stages
 
+Design comes first: each look is designed and signed off before it's built.
+
 | Version | Stage |
 |---|---|
-| v0.0.1 | Repo setup: holding page, standard files, CI (this release) |
-| | Engine: game loop, pixel-sharp scaling, keyboard, touch and gamepad, sound, saved scores |
-| | Car dashboard look: device shell, working tuner, gauges, phone layout |
+| v0.0.1 | Repo setup: holding page, standard files, CI |
+| | Car dashboard design round: "Night drive", signed off |
+| v0.0.2 | The Night drive dashboard, built (this release) |
+| | Engine: game loop, keyboard, touch and gamepad, pause, saved scores |
 | v0.1.0 | Lane Runner, the first playable game |
 | v0.2.0 | Install to home screen, offline play, comfort switches, accessibility check |
 | v0.3.0 | Brick Burst and the woodgrain TV look |
@@ -69,13 +106,36 @@ that is scaled up in whole steps, so pixels stay crisp. Each look is a set of CS
 no new code. Sound is made in code with the Web Audio API, so there are no audio files to download.
 
 ```
-index.html            the device shell
-css/base.css          layout, type and shared parts
-css/themes/           one file per look
-assets/fonts/         self-hosted fonts and their licences
-assets/icons/         favicon and app icons
-tests/                checks run by npm test and CI
+index.html              the dashboard, ignition and glovebox
+css/base.css            fonts, reset, shared helpers, footer
+css/dash.css            the dashboard's parts and its phone and tablet layouts
+css/themes/dash.css     Night drive colours, night and day
+js/main.js              wires the dashboard together
+js/audio.js             every sound, made with the Web Audio API
+js/storage.js           settings and the odometer, saved on the device
+js/dash/                gauges, tape counters, tuner, stations and the game screen
+assets/fonts/           self-hosted fonts and their licences
+tests/                  checks run by npm test and CI
 ```
+
+### Spacing, by rule
+
+Every gap comes from one 8-point scale (4, 8, 12, 16, 24, 32 and 48 px), and the gap grows with the level of
+grouping: a label sits 8 px from its control, controls in a group are 12 to 16 px apart, separate groups 24 px,
+and the big sections of the dash 32 px. Rounded shapes inside other rounded shapes use the outer radius minus the
+padding, so their curves run parallel, and the radio and the switch row share one width so their edges line up.
+The rules are written at the top of `css/dash.css`.
+
+### Controls
+
+| Action | Keyboard | Touch or mouse |
+|---|---|---|
+| Start | Enter on the key | Tap the key |
+| Steer | Left and right arrows | Steering buttons |
+| Tune | Focus the dial, then arrows, Page Up and Page Down | Drag or scroll the dial |
+| Pick a game | Tab to a preset, then Enter | Press a preset |
+
+There are no single-letter shortcuts, so screen reader and speech users never trigger anything by accident.
 
 ## Run it
 
@@ -91,9 +151,10 @@ see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-The code is [MIT licensed](LICENSE). The fonts are under the SIL Open Font License:
-[Righteous](assets/fonts/OFL-righteous.txt), [VT323](assets/fonts/OFL-vt323.txt) and
-[Space Mono](assets/fonts/OFL-space-mono.txt).
+The code is [MIT licensed](LICENSE). The fonts are self-hosted under their own licences:
+[Michroma](assets/fonts/OFL-michroma.txt), [Oswald](assets/fonts/OFL-oswald.txt), [VT323](assets/fonts/OFL-vt323.txt)
+and [Space Mono](assets/fonts/OFL-space-mono.txt) under the SIL Open Font License, and
+[Yellowtail](assets/fonts/APACHE-yellowtail.txt) under the Apache License 2.0.
 
 ---
 
