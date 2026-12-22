@@ -1,24 +1,83 @@
-/* Car dashboard look: amber glow on dark brown. Every text colour here passes WCAG AA on the surface it sits on;
-   tests/repo.test.js checks the main pairs. */
+/* Car dashboard look, "Night drive". Two lighting states: night (amber backlight, the default)
+   and day (sunlit vinyl, cream gauge faces). The tests check the main text pairs pass WCAG AA. */
 .theme-dash {
-  --bg: #2A1D14;
-  --panel: #140E0A;
-  --edge: #4A3424;
-  --bezel: #050302;
-  --glass: #160D06;
-  --dial: #2B1F15;
-  --row: #22180F;
-  --text: #F2E6C9;
+  --vinyl: #17110C;
+  --vinyl-hi: #2A1F17;
+  --hood: #0B0806;
+  --hood-2: #120D09;
+  --hood-edge: #3A2C20;
+  --hood-ink: #E9DCC0;
+  --letter: #E9DCC0;
   --muted: #C9B08C;
-  --accent: #F08A3C;
-  --accent-2: #F2C14E;
-  --on-accent: #1B120B;
-  --glow: #FFB347;
-  --glow-dim: #8A5A24;
-  --glow-soft: rgba(255, 179, 71, 0.45);
-  --needle: #E2402A;
-  --stripe-1: #E8762C;
-  --stripe-2: #E3B23C;
-  --stripe-3: #8A5A34;
+  --amber: #FFB347;
+  --amber-soft: #FFC46B;
+  --needle: #FF5A1F;
+  --alloy-1: #BDB7AD;
+  --alloy-2: #CBC5BB;
+  --alloy-3: #C2BCB2;
+  --alloy-ink: #1E1711;
+  --chrome-hi: #F4F1EA;
+  --chrome-mid: #8E887E;
+  --chrome-lo: #5D574F;
+  --chrome-end: #D9D4CB;
+  --gauge-face-1: #1C140D;
+  --gauge-face-2: #070504;
+  --gauge-num: #FFC46B;
+  --gauge-minor: #C99A55;
+  --gauge-glow: rgba(255, 179, 71, 0.55);
+  --gauge-red-num: #FF6A4D;
+  --dial-bg: #0C0806;
+  --dial-ink: #FFC46B;
+  --lamp-off: #2A211A;
+  --lamp-ink-off: #9C8668;
+  --rocker-lit: #FFB347;
+  --link: #FFB347;
+  --link-hover: #FFD08A;
+  --focus: #FFD08A;
   --foot-triangle: #E8762C;
+  --glass: #120A04;
+  --brand-ink: #FFB347;
+
+  /* Materials. Walnut veneer: lacquer sheen, long figured grain, darker growth rings. */
+  --walnut-light: #5C3920;
+  --walnut-dark: #3D2412;
+  --walnut:
+    linear-gradient(180deg, rgba(255, 236, 205, 0.10), transparent 35%),
+    repeating-linear-gradient(91deg, rgba(20, 8, 2, 0.20) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(89deg, rgba(255, 214, 160, 0.06) 0 1px, transparent 1px 17px),
+    radial-gradient(ellipse 22% 160% at 18% 50%, rgba(20, 8, 2, 0.28), transparent 70%),
+    radial-gradient(ellipse 16% 140% at 64% 40%, rgba(20, 8, 2, 0.22), transparent 70%),
+    radial-gradient(ellipse 30% 120% at 82% 60%, rgba(255, 200, 140, 0.08), transparent 70%),
+    linear-gradient(180deg, #5C3920, #4A2C17 60%, #3D2412);
+  --fascia-ink: #F2E6CC;
+  --fascia-muted: #E2CDA8;
+  /* Leather: fine pebble grain, and a stitch colour for the seams */
+  --leather-grain:
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.6px) 0 0 / 5px 5px,
+    radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1.6px) 2px 3px / 7px 7px;
+  --stitch: rgba(201, 160, 110, 0.42);
+}
+
+.theme-dash[data-lights="day"] {
+  --vinyl: #9C8466;
+  --vinyl-hi: #B49B7C;
+  --hood: #2A2017;
+  --hood-2: #33271C;
+  --hood-edge: #5A4632;
+  --letter: #1E1711;
+  --muted: #22170D;
+  --gauge-face-1: #F4ECD9;
+  --gauge-face-2: #DDD1B6;
+  --gauge-num: #1E1711;
+  --gauge-minor: #5A4632;
+  --gauge-glow: transparent;
+  --gauge-red-num: #A8241A;
+  --dial-bg: #E8DFC9;
+  --dial-ink: #1E1711;
+  --lamp-ink-off: #B9A58A;
+  --link: #2A1505;
+  --link-hover: #000000;
+  --focus: #1E1711;
+  --foot-triangle: #C9611F;
+  --brand-ink: #2A1505;
 }
