@@ -2,6 +2,28 @@
 
 All notable changes to Hi-Fi Arcade are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## v1.0.3 (2026-12-23)
+
+**The launch kit: link previews, a banner and screenshots.**
+
+- **Link previews.** Sharing the link in WhatsApp, iMessage, Slack, LinkedIn or X now shows a proper card: a
+  1200 by 630 picture of all three looks under the line "Bring back the 70s. Flares optional.", with a title and
+  description, instead of a bare link.
+- **README banner and GitHub social preview.** The same artwork at 1280 by 640 heads the README and is ready to
+  upload as the repo's social preview.
+- **Screenshots.** A new "The three looks" section in the README shows each look mid-game on a phone, with the
+  desktop versions in a fold-out. All of them are real captures of the app.
+- **Install screenshots.** On Android and desktop Chrome, the install sheet now shows screenshots of the three
+  looks, wide on desktop and upright on phones.
+- **Descriptions.** The app's description, for installing and for link previews, now names all three looks rather
+  than only the car dash.
+- **Release badge.** The README's version badge now follows the latest GitHub release by itself, instead of being
+  stuck at 1.0.0.
+- **Also by Shaz.** A short note at the end of the README points to Hunchy and Mathling, two more free web apps.
+- **Behind the scenes.** The screenshots and artwork can be retaken in two commands (`media/src/capture.py` and
+  `media/src/render.py`), and new tests check that the preview images are the sizes the tags and the manifest say.
+  The pictures live in `media/`, outside the app's offline files, so they add nothing to what a player downloads.
+
 ## v1.0.2 (2026-12-23)
 
 **The handheld's Glow switch.**

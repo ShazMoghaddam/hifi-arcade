@@ -1,7 +1,7 @@
 {
   "name": "Hi-Fi Arcade",
   "short_name": "Hi-Fi Arcade",
-  "description": "Simple, retro arcade games inside a 70s car dashboard. Turn the key, tune the radio, pick a game.",
+  "description": "Four retro arcade games in 70s hardware: a car dashboard, a woodgrain TV and a pocket handheld. Pick a game on the radio, the channel knob or the GAME button.",
   "lang": "en-GB",
   "start_url": "./",
   "scope": "./",
@@ -16,5 +16,13 @@
     { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "assets/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "media/screens/dash-desktop.jpg", "sizes": "1440x900", "type": "image/jpeg", "form_factor": "wide", "label": "Lane Runner in the Night drive car dashboard" },
+    { "src": "media/screens/tv-desktop.jpg", "sizes": "1440x900", "type": "image/jpeg", "form_factor": "wide", "label": "Brick Burst on the Avocado den woodgrain TV" },
+    { "src": "media/screens/pocket-desktop.jpg", "sizes": "1440x900", "type": "image/jpeg", "form_factor": "wide", "label": "Moon Hop on the Sunset stripe pocket handheld" },
+    { "src": "media/screens/dash-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Lane Runner in the Night drive car dashboard" },
+    { "src": "media/screens/tv-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Brick Burst on the Avocado den woodgrain TV" },
+    { "src": "media/screens/pocket-phone.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Moon Hop on the Sunset stripe pocket handheld" }
   ]
 }

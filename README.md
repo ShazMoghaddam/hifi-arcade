@@ -1,3 +1,5 @@
+![Hi-Fi Arcade: bring back the 70s. Retro arcade games in a car dash, a woodgrain TV and a pocket handheld](media/social-preview.jpg)
+
 # Hi-Fi Arcade
 
 **Simple, retro arcade games dressed as 60s and 70s hardware. Free, in your browser, on any screen.**
@@ -5,7 +7,7 @@
 [![Checks](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml/badge.svg)](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-E8762C.svg)](LICENSE)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-E3B23C.svg)
-![Version](https://img.shields.io/badge/version-1.0.0-8A5A34.svg)
+[![Latest release](https://img.shields.io/github/v/release/ShazMoghaddam/hifi-arcade?label=release&color=8A5A34)](https://github.com/ShazMoghaddam/hifi-arcade/releases/latest)
 
 **[Open Hi-Fi Arcade](https://shazmoghaddam.github.io/hifi-arcade/)**
 
@@ -14,9 +16,25 @@ TV and a pocket handheld. The code is modern, but everything you see feels of it
 layout, the colours and the sound. In the car you pick a game by tuning the FM radio; on the TV, by turning the
 channel knob; on the handheld, with the GAME button.
 
-> **v1.0.0: four games, three looks.** Play Lane Runner, Brick Burst, Moon Hop and Chopper in the Night drive car
+> **Four games, three looks.** Play Lane Runner, Brick Burst, Moon Hop and Chopper in the Night drive car
 > dash, the Avocado den TV or the Sunset stripe pocket handheld, switch looks mid-game, and share your score as a
 > card in the look you played in. See the [changelog](CHANGELOG.md) for how it was built, one release at a time.
+
+## The three looks
+
+| Night drive: car dash | Avocado den: woodgrain TV | Sunset stripe: pocket handheld |
+|:---:|:---:|:---:|
+| ![Lane Runner in the Night drive car dashboard, on a phone](media/screens/dash-phone.jpg) | ![Brick Burst on the Avocado den woodgrain TV, on a phone](media/screens/tv-phone.jpg) | ![Moon Hop on the Sunset stripe pocket handheld, on a phone](media/screens/pocket-phone.jpg) |
+| Tune the FM radio to pick a game | Turn the channel knob | Press GAME |
+
+<details>
+<summary>The same three looks on a desktop</summary>
+
+![Lane Runner in the Night drive car dashboard, on a desktop](media/screens/dash-desktop.jpg)
+![Brick Burst on the Avocado den woodgrain TV, on a desktop](media/screens/tv-desktop.jpg)
+![Moon Hop on the Sunset stripe pocket handheld, on a desktop](media/screens/pocket-desktop.jpg)
+
+</details>
 
 ## Install it like an app
 
@@ -268,7 +286,7 @@ switch. Sound is made in code with the Web Audio API, so there are no audio file
 
 ```
 index.html              both looks, their switch-on screens, and the glovebox or drawer
-manifest.webmanifest    name, icons and full-screen display for installing
+manifest.webmanifest    name, icons, install screenshots and full-screen display for installing
 sw.js                   offline play: saves every file on the device
 css/base.css            fonts, reset, shared helpers, footer
 css/dash.css            the dashboard's parts and its phone and tablet layouts
@@ -290,7 +308,20 @@ js/engine/              the game screen, input from every device, and drawing he
 js/games/               one file per game (lane-runner.js, brick-burst.js, moon-hop.js, chopper.js)
 assets/fonts/           self-hosted fonts and their licences
 tests/                  checks run by npm test and CI
+media/                  the banner, the link preview and the screenshots (not part of the app or its offline files)
+media/src/              the scripts and page that take the screenshots and draw the artwork
 ```
+
+### Banner, link preview and screenshots
+
+The README banner (also the repo's GitHub social preview, 1280 by 640), the link preview that chat apps and social
+sites show when someone shares the link (1200 by 630), and the install screenshots are all real captures of the
+app, not mock-ups. To redo them after a visual change, serve the app on port 8123, then run
+`python3 media/src/capture.py` to retake the six screenshots (each look mid-game, on a desktop and on a phone) and
+`python3 media/src/render.py` to redraw the artwork from them. Both need Playwright, and the capture needs Pillow.
+The link preview's tags in `index.html` point at the full address of `media/og-preview.jpg`, because chat apps
+can't follow a relative path. After you push, the GitHub social preview is uploaded by hand under the repo's
+**Settings**, in **Social preview**.
 
 ### Spacing, by rule
 
@@ -333,6 +364,13 @@ npm test                      # Node 22 or later
 
 Ideas and bug reports are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem privately,
 see [SECURITY.md](SECURITY.md).
+
+## Also by Shaz
+
+**Enjoying Hi-Fi Arcade?** Try [Hunchy](https://shazmoghaddam.github.io/hunchy/), a free quiz for any get-together
+with 2,300+ questions, or [Mathling](https://shazmoghaddam.github.io/mathling/), free maths practice for Key Stage 2,
+Years 3 to 6, that explains every mistake. Both are free web apps, with their code on GitHub:
+[Hunchy](https://github.com/ShazMoghaddam/hunchy) and [Mathling](https://github.com/ShazMoghaddam/mathling).
 
 ## Licence
 

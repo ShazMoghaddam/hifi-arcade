@@ -24,7 +24,8 @@ test("the page declares its language, title and a strict content security policy
 });
 
 test("the page loads nothing from other sites and has no inline scripts or styles", () => {
-  const loads = [...html.matchAll(/<(?:script|link)[^>]*(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+  // rel="canonical" names the page's own address; it loads nothing, so it's the one full URL allowed.
+  const loads = [...html.matchAll(/<(?:script|link)(?![^>]*rel="canonical")[^>]*(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
   for (const url of loads) assert.ok(!/^(https?:)?\/\//.test(url), `outside resource: ${url}`);
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), "inline script found");
   assert.ok(!/\sstyle="/.test(html), "inline style found");
