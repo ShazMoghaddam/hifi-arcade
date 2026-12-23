@@ -1,0 +1,115 @@
+/* The finish: what makes each look feel like a real object rather than a drawing.
+
+   LIGHT: each look has one warm light source, up and to the left: the street lights on a night
+   drive, the den lamp beside the TV, a window over the bedspread. Highlights sit on that side and
+   shadows fall down and to the right.
+
+   WEAR: everything has been used and loved, but never neglected. Fine scratches on wood, chrome
+   and glass; a little rust where metal meets the weather; a cartridge label faded by the sun; a
+   thumb-polished button. All of it is faint, so it reads as character, not damage.
+
+   FILM GRAIN: a fine, still grain over the whole page, like an old photograph. It is part of the
+   "Screen glow" setting, so switching that off removes it too. */
+
+/* ---------- Textures, drawn as tiny SVGs (allowed by the page's security policy as data: images) ---------- */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --scratches: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220'%3E%3Cg fill='none' stroke='white' stroke-linecap='round'%3E%3Cpath d='M14 38 l64 -9' stroke-width='0.6' stroke-opacity='0.55'/%3E%3Cpath d='M158 26 l44 21' stroke-width='0.5' stroke-opacity='0.45'/%3E%3Cpath d='M62 168 l76 -15' stroke-width='0.7' stroke-opacity='0.5'/%3E%3Cpath d='M196 146 q18 12 32 32' stroke-width='0.5' stroke-opacity='0.4'/%3E%3Cpath d='M30 110 l24 7' stroke-width='0.5' stroke-opacity='0.5'/%3E%3Cpath d='M124 204 l52 -4' stroke-width='0.6' stroke-opacity='0.35'/%3E%3Cpath d='M100 74 l18 -12' stroke-width='0.4' stroke-opacity='0.45'/%3E%3C/g%3E%3C/svg%3E");
+  --scratches-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220'%3E%3Cg fill='none' stroke='white' stroke-linecap='round' stroke-opacity='0.13'%3E%3Cpath d='M14 38 l64 -9' stroke-width='0.7'/%3E%3Cpath d='M158 26 l44 21' stroke-width='0.6'/%3E%3Cpath d='M62 168 l76 -15' stroke-width='0.8'/%3E%3Cpath d='M196 146 q18 12 32 32' stroke-width='0.6'/%3E%3Cpath d='M30 110 l24 7' stroke-width='0.6'/%3E%3Cpath d='M124 204 l52 -4' stroke-width='0.7'/%3E%3Cpath d='M100 74 l18 -12' stroke-width='0.5'/%3E%3C/g%3E%3C/svg%3E");
+  /* Fine arcs, where a key has missed the lock a few hundred times */
+  --key-scuffs: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 196 196'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round' stroke-opacity='0.28'%3E%3Cpath d='M64 128 A44 44 0 0 1 56 92' stroke-width='0.8'/%3E%3Cpath d='M132 66 A44 44 0 0 1 142 98' stroke-width='0.7'/%3E%3Cpath d='M70 60 A46 46 0 0 1 96 50' stroke-width='0.6'/%3E%3Cpath d='M118 140 A46 46 0 0 1 92 146' stroke-width='0.8'/%3E%3Cpath d='M138 126 l6 6' stroke-width='0.6'/%3E%3C/g%3E%3C/svg%3E");
+  /* Rust: a few specks and a soft bloom, where chrome has met the weather */
+  --rust:
+    radial-gradient(circle at 6% 88%, rgba(150, 72, 30, 0.55) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 8% 84%, rgba(150, 72, 30, 0.4) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 4% 80%, rgba(120, 60, 24, 0.45) 0 0.8px, transparent 1.6px),
+    radial-gradient(circle at 96% 10%, rgba(150, 72, 30, 0.45) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 97.5% 14%, rgba(120, 60, 24, 0.4) 0 0.9px, transparent 1.6px);
+}
+
+/* ---------- Film grain over everything ---------- */
+body[data-glow="on"]::after {
+  content: ""; position: fixed; inset: 0; z-index: 45; pointer-events: none;
+  background-image: var(--grain);
+  mix-blend-mode: overlay; opacity: 0.32;
+}
+
+/* ---------- The car: street light from the top left, shadows to the bottom right ---------- */
+body.theme-dash {
+  background:
+    radial-gradient(ellipse 65% 50% at 26% 14%, var(--vinyl-hi) 0%, transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.35) 100%),
+    var(--vinyl);
+}
+.theme-dash .binnacle { box-shadow: inset 0 18px 30px rgba(0, 0, 0, 0.85), inset 0 -2px 0 var(--hood-edge), 14px 26px 44px rgba(0, 0, 0, 0.5); }
+.theme-dash .fascia { position: relative; box-shadow: 12px 22px 36px rgba(0, 0, 0, 0.5); }
+/* Walnut fascia: fine scratches in the lacquer, in the wood itself so nothing on it is marked */
+.theme-dash .fascia { background: var(--scratches-soft) 0 0 / 260px 220px, var(--walnut); }
+/* The radio's chrome plate: light scratches, and rust starting in two corners */
+.theme-dash .radio { position: relative; }
+.theme-dash .radio::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: var(--rust), var(--scratches-soft) 40px 10px / 260px 220px; }
+/* Preset 1 is everyone's favourite: its face is polished by thumbs */
+.theme-dash .preset:first-child { background-image: radial-gradient(ellipse 45% 55% at 50% 45%, rgba(255, 255, 255, 0.35), transparent 70%), linear-gradient(180deg, #F6F3EC, #A49E94); }
+/* The ignition: fine scuffs round the lock */
+.key-barrel::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: var(--key-scuffs) center / 100% 100% no-repeat; }
+
+/* ---------- The TV: the den lamp up to the left, the set's shadow falls to the right ---------- */
+body.theme-tv {
+  background:
+    radial-gradient(ellipse 55% 50% at 24% 22%, var(--lamp-glow), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.4) 100%),
+    var(--leather-grain),
+    linear-gradient(180deg, var(--wall) 0%, var(--wall-2) 100%);
+}
+@media (min-width: 701px) {
+  .theme-tv .tv-cabinet { box-shadow: 26px 36px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.4), inset 1px 1px 0 rgba(255, 236, 205, 0.22); }
+}
+/* Walnut: scratches in the lacquer and a faint ring where a mug once stood, in the wood itself,
+   so the screen and the controls on it stay clean */
+@media (min-width: 701px) {
+  .theme-tv .tv-cabinet {
+    background:
+      radial-gradient(circle at 96% 3%, transparent 0 15px, rgba(20, 8, 2, 0.28) 16px 17.5px, transparent 19px),
+      var(--scratches-soft) 0 0 / 260px 220px,
+      var(--walnut);
+  }
+}
+/* The cartridge label, faded by the sun from the window, with a corner worn round */
+.theme-tv .tv-cart { background: linear-gradient(180deg, #F0E5CC, #DDCDA9); border-radius: 4px 12px 0 0; }
+.theme-tv .tv-cart-stripes { opacity: 0.82; }
+/* The switch plate's two screws, with a little rust where they bite */
+.theme-tv .tv-toggles { position: relative; }
+.theme-tv .tv-toggles::before, .theme-tv .tv-toggles::after {
+  content: ""; position: absolute; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%;
+  background: linear-gradient(135deg, transparent 42%, #4A4238 42% 58%, transparent 58%), radial-gradient(circle, #D9D4CB 0 50%, #8E887E 70%);
+  box-shadow: 0 0 0 1.5px rgba(140, 70, 30, 0.35), 0 0 3px 1px rgba(140, 70, 30, 0.25);
+}
+.theme-tv .tv-toggles::before { left: 5px; }
+.theme-tv .tv-toggles::after { right: 5px; }
+
+/* ---------- The handheld: window light from the top left ---------- */
+body.theme-pocket {
+  background:
+    radial-gradient(ellipse 60% 55% at 22% 14%, rgba(255, 210, 150, 0.14), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.35) 100%),
+    repeating-linear-gradient(90deg, var(--cord-1) 0 6px, var(--cord-2) 6px 8px);
+}
+/* Cream plastic that has yellowed a little at the edges, and lost its shine where hands hold it */
+.theme-pocket .pocket-device {
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.7), inset 0 -6px 12px rgba(120, 90, 50, 0.25),
+    inset 0 0 48px rgba(205, 170, 100, 0.22),
+    22px 34px 54px rgba(20, 10, 4, 0.55);
+}
+.theme-pocket .pocket-device {
+  background: var(--scratches-soft) 120px 40px / 260px 220px, linear-gradient(180deg, var(--case-hi) 0%, var(--case) 40%, var(--case-lo) 100%);
+}
+/* Fine scratches on the LCD's glass */
+.theme-pocket .pocket-glass { position: relative; }
+.theme-pocket .pocket-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; background: var(--scratches) 30px 0 / 200px 170px; opacity: 0.35; }
+/* A is pressed far more than B, so its rubber is polished smooth in the middle */
+.theme-pocket .pocket-a .pocket-btn-cap { background: radial-gradient(circle at 46% 42%, rgba(255, 225, 190, 0.22) 0 14%, transparent 30%), radial-gradient(circle at 40% 35%, #F08A44, #C2561C); }
+/* The bottom stripe has rubbed thin where a hand rests */
+.theme-pocket .pocket-stripes span:nth-child(3) { background: linear-gradient(90deg, var(--stripe-3) 0 62%, rgba(138, 90, 52, 0.7) 72%, var(--stripe-3) 84%); }
+
+/* Reduce Motion and the like never matter here: nothing in the finish moves. */

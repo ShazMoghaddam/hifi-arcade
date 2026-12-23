@@ -2,17 +2,13 @@
    Avocado green, harvest gold, burnt orange and cream on walnut. The tests check the main text
    pairs pass WCAG AA. */
 .theme-tv {
-  /* The room */
-  --wall: #E2D2AE;
-  --wall-2: #D6C49C;
-  --wall-dot-1: rgba(201, 97, 31, 0.10);
-  --wall-dot-2: rgba(217, 164, 43, 0.14);
-  --floor-1: #7A4A26;
-  --floor-2: #8A5630;
-  --floor-3: #6B4426;
-  --room-ink: #2A1A0E;
-  --room-muted: #5A3A1E;
-  --room-accent: #8A3A10;
+  /* The room: an espresso leather wall, warmly lit by the den lamp behind the set */
+  --wall: #3B2418;
+  --wall-2: #2E1C12;
+  --lamp-glow: rgba(255, 190, 120, 0.2);
+  --room-ink: #F2E6CC;
+  --room-muted: #E2CDA8;
+  --room-accent: #F2C14E;
 
   /* The set */
   --avocado: #7A8838;
@@ -39,15 +35,16 @@
   --glass: #0B0F0C;
 
   /* Shared names that the page frame (footer, links, focus ring, panel) uses */
-  --vinyl: var(--wall);
+  --vinyl: var(--wall-2);
   --letter: var(--room-ink);
-  --muted: #4A2C14;
-  --hood-edge: #B79A6C;
-  --link: #6E2A08;
-  --link-hover: #2A1A0E;
-  --focus: #2A1A0E;
-  --foot-triangle: #5E6B2A;
-  --brand-ink: #4A2A14;
+  --muted: #E2CDA8;
+  --hood-edge: #6B4A30;
+  --link: #F2C14E;
+  --link-hover: #FFDC85;
+  --focus: #FFDC85;
+  --foot-triangle: #F2C14E;
+  --foot-line: #8C9A45;
+  --brand-ink: #F2C14E;
 
   /* Walnut veneer, the same recipe as the car's fascia, a little warmer */
   --walnut:
@@ -57,29 +54,22 @@
     radial-gradient(ellipse 20% 160% at 22% 50%, rgba(20, 8, 2, 0.3), transparent 70%),
     radial-gradient(ellipse 16% 140% at 70% 40%, rgba(20, 8, 2, 0.22), transparent 70%),
     linear-gradient(180deg, #6B4426, #4A2C17 60%, #3D2412);
+  /* Pebbled leather: fine highlights, pores and larger soft grain, offset so no grid shows */
   --leather-grain:
-    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.6px) 0 0 / 5px 5px,
-    radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1.6px) 2px 3px / 7px 7px;
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.05) 0.8px, transparent 1.6px) 0 0 / 6px 6px,
+    radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.45) 0.9px, transparent 1.9px) 3px 2px / 7px 7px,
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.3) 1.1px, transparent 2.4px) 1px 4px / 11px 9px,
+    radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.035) 1.4px, transparent 2.6px) 5px 1px / 13px 12px;
   --stitch: rgba(201, 160, 110, 0.42);
 }
 
-/* Lamp off: the den goes dusky, and the set's picture is the brightest thing in the room */
+/* Lamp off: the den goes dark, and the set's picture is the brightest thing in the room */
 .theme-tv[data-lamp="off"] {
-  --wall: #4E4330;
-  --wall-2: #3E3526;
-  --wall-dot-1: rgba(201, 97, 31, 0.08);
-  --wall-dot-2: rgba(217, 164, 43, 0.08);
-  --floor-1: #3E2614;
-  --floor-2: #4A2E18;
-  --floor-3: #362010;
-  --room-ink: #F2E6CC;
-  --room-muted: #E2CDA8;
+  --wall: #22150E;
+  --wall-2: #1A100A;
+  --lamp-glow: rgba(255, 190, 120, 0.04);
   --room-accent: #FFDC85;
-  --letter: #F2E6CC;
-  --muted: #E2CDA8;
-  --hood-edge: #6B5A3E;
   --link: #FFDC85;
   --link-hover: #FFFFFF;
-  --focus: #FFDC85;
   --brand-ink: #FFDC85;
 }

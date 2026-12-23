@@ -97,6 +97,19 @@ Fly a helicopter through a cave that narrows as you go, and dodge the missiles. 
 Hold the up arrow, A, D-pad up, the centre button (it reads **Climb** while you fly), or a finger anywhere on the
 screen.
 
+## The finish: light, wear and grain
+
+What makes each look feel like a real object rather than a drawing:
+
+- **One warm light.** Each look is lit from one place, up and to the left: the street lights on a night drive, the
+  den lamp beside the TV, a window over the bedspread. Highlights sit on that side, and shadows fall down and to
+  the right.
+- **Used and loved.** Fine scratches in the walnut lacquer and on the handheld's glass, a few specks of rust on the
+  radio's chrome and around the TV's switch-plate screws, scuffs round the ignition lock, a cartridge label faded by
+  the sun, a mug ring on the TV, the handheld's case a little yellowed at the edges, and the most-pressed buttons
+  (preset 1, the handheld's A) polished by thumbs. All of it is faint: character, not damage.
+- **Film grain.** A fine, still grain over the whole page, like an old photograph. It switches off with Screen glow.
+
 ## Share your score
 
 After any game, a **Share** button appears. It makes a 1080 by 1350 picture of your score in the style of the look
@@ -111,7 +124,8 @@ drawn on your device and nothing is uploaded.
 
 A 70s dashboard at night, glowing amber. Everything on it works.
 
-It's built from the materials a 70s car used: a **stitched leather** instrument hood, a **walnut veneer** fascia
+It's built from the materials a 70s car used: a pebble-grain **leather** instrument hood with tan saddle stitching all
+the way round, a **walnut veneer** fascia
 with a chrome trim strip, a **brushed alloy** radio, **chrome** bezels and push buttons, and **wood-rim** steering
 buttons on touch screens. All of it is drawn in CSS, so there are no image files to download.
 
@@ -144,17 +158,17 @@ buttons on touch screens. All of it is drawn in CSS, so there are no image files
 
 ## The woodgrain TV: Avocado den
 
-A walnut console set in a 70s living room, about 1974: avocado green, harvest gold, burnt orange and cream. On a
-desktop it stands on tapered legs; on a tablet it sits on the floor; on a phone it becomes a **portable**, with a
-chrome carry handle and the knob and speaker at the bottom.
+A walnut console set from about 1974, against an espresso **leather** wall lit by the den lamp: avocado green,
+harvest gold, burnt orange and cream. On desktops and tablets it's the full console; on a phone it becomes a
+**portable**, with a chrome carry handle and the knob and speaker at the bottom.
 
 | Part | What it does |
 |---|---|
-| **Pull knob** | Pull to switch on. A thunk, then the picture opens out from a bright line as the tube warms up. |
+| **Power knob** | On a walnut plate with a pilot lamp. Pull it towards you to switch on: a thunk, the lamp lights, and the picture opens out from a bright line as the tube warms up. |
 | **Channel knob** | Channels 2 to 13, as on a VHF dial. The games are on 2, 4, 7 and 9 in bold, the others are static, and one channel hides a secret. Tap the knob to click round to the next game, drag it, or focus it and use the arrow keys. |
 | **Cartridge slot** | Shows which game is in. A new cartridge drops in with a clunk. |
 | **Split-flap counters** | Score and best, styled after my [split-flap world clock](https://github.com/ShazMoghaddam/split-flap-world-clock). Each digit flips forward leaf by leaf, with a soft clatter. |
-| **Toggle switches** | Sound, picture (glow and scanlines) and the den lamp. Lamp off turns the room dusky, so the set glows. |
+| **Toggle switches** | Sound, picture (glow and scanlines) and the den lamp. Lamp off darkens the room, so the set glows. |
 | **Volume knob** | Mutes and unmutes. |
 | **Drawer** | The same settings as the glovebox, in a walnut drawer lined with cream felt. |
 

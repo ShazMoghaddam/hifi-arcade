@@ -4,6 +4,7 @@
 import { createGauge } from "../dash/gauge.js";
 import { createTape } from "../dash/tape.js";
 import { createTuner } from "../dash/tuner.js";
+import { addStitching } from "../dash/stitch.js";
 import { STATIONS, dialPosition, nearest, presetStations, signal } from "../dash/stations.js";
 
 // Every game has three lives and six levels, so the fuel and heat gauges suit them all.
@@ -13,6 +14,7 @@ const LEVELS = 6;
 export function createDashLook(ctx) {
   const { $, $$, sound, screen, announce, toggle, settings: initial } = ctx;
   const root = $("#dash");
+  addStitching($(".binnacle", root));
 
   // ---------- Instruments ----------
   // One mark per life and per level, so the needles always rest on a mark.
@@ -66,7 +68,7 @@ export function createDashLook(ctx) {
   const names = $("#dial-names");
   STATIONS.filter((s) => !s.hidden).forEach((s, i, all) => {
     const span = document.createElement("span");
-    span.className = `dial-name${i === 0 ? " is-first" : ""}${i === all.length - 1 ? " is-last" : ""}`;
+    span.className = "dial-name";
     span.textContent = s.name;
     span.style.setProperty("--pos", dialPosition(s.freq).toFixed(4));
     names.append(span);

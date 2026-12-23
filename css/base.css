@@ -57,7 +57,7 @@ a:hover { color: var(--link-hover); }
 
 /* Footer: the page colour fills about two thirds, a bold triangle fills the bottom-right third,
    cut from the top-right corner to about 39% along the bottom */
-.site-foot { position: relative; overflow: hidden; background: var(--vinyl); border-top: 2px solid var(--hood-edge); font-family: var(--mono); }
+.site-foot { position: relative; overflow: hidden; background: var(--vinyl); border-top: 3px solid var(--foot-line, var(--hood-edge)); font-family: var(--mono); }
 .site-foot::after { content: ""; position: absolute; inset: 0; background: var(--foot-triangle); clip-path: polygon(100% 0, 100% 100%, 61% 100%); }
 .foot-inner { position: relative; z-index: 1; width: min(100%, 1180px); margin: 0 auto; padding: 28px clamp(16px, 4vw, 32px) 32px; padding-right: max(42%, 24px); }
 .foot-inner p { margin: 0 0 6px; font-size: 14px; }
