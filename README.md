@@ -5,17 +5,18 @@
 [![Checks](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml/badge.svg)](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-E8762C.svg)](LICENSE)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-E3B23C.svg)
-![Status](https://img.shields.io/badge/status-installable%20%26%20offline-8A5A34.svg)
+![Status](https://img.shields.io/badge/status-two%20games%2C%20two%20looks-8A5A34.svg)
 
 **[Open Hi-Fi Arcade](https://shazmoghaddam.github.io/hifi-arcade/)**
 
 Hi-Fi Arcade is a set of small, Atari-style games that live inside retro devices: a 70s car dashboard, a woodgrain
 TV and a pocket handheld. The code is modern, but everything you see feels of its era: the device, the fonts, the
-layout, the colours and the sound. You pick a game by tuning an FM dial, where every station is a game.
+layout, the colours and the sound. In the car you pick a game by tuning the FM radio; on the TV, by turning the
+channel knob.
 
-> **Status: v0.2.0, installable and playable offline.** Turn the key, tune to 88.1 and play Lane Runner, then add it
-> to your home screen. The other three stations show title cards until their games arrive. Follow along in the
-> [changelog](CHANGELOG.md).
+> **Status: v0.3.0, two games and two looks.** Play Lane Runner and Brick Burst in the Night drive car dash or the
+> Avocado den TV, and switch between them mid-game. Moon Hop and Chopper show title cards until they arrive. Follow
+> along in the [changelog](CHANGELOG.md).
 
 ## Install it like an app
 
@@ -24,14 +25,16 @@ Hi-Fi Arcade installs from the browser, with no app store:
 | Device | How |
 |---|---|
 | **iPhone and iPad** | In Safari, tap **Share**, then **Add to Home Screen**. |
-| **Android** | Open the **Glovebox** and press **Add to home screen**, or use Chrome's menu. |
-| **Desktop Chrome and Edge** | The Glovebox's **Add to home screen** button, or the install icon in the address bar. |
+| **Android** | Open the **Glovebox** (or the TV's **Drawer**) and press **Add to home screen**, or use Chrome's menu. |
+| **Desktop Chrome and Edge** | The **Add to home screen** button in the Glovebox or Drawer, or the install icon in the address bar. |
 
 Once installed it opens **full screen** with no browser bar, and after your first visit it **plays offline**: every
 file is saved on your device. While you're playing, the screen stays awake. Each release saves its files under its
 own version and clears out the old ones, so updates arrive the next time you open it with a connection.
 
-## Lane Runner, on 88.1
+## The games
+
+### Lane Runner: 88.1 FM, channel 2
 
 Steer between three lanes and dodge the traffic as the road gets faster.
 
@@ -42,10 +45,25 @@ Steer between three lanes and dodge the traffic as the road gets faster.
 | **Speed** | Starts at 100 km/h and climbs 20 km/h every 800 metres, up to 200 km/h at level 6. |
 | **Fairness** | A row of traffic never fills all three lanes, and the next gap is always within one lane of the last, so there is always a way through you can reach in time. |
 
-The dash plays along: the speedometer shows your speed, **fuel** shows your lives, **heat** shows the level, the
+In the car, the dash plays along: the speedometer shows your speed, **fuel** shows your lives, **heat** shows the level, the
 **lap** lamp flashes every kilometre, the **best** lamp lights while you're beating your best, and **low fuel**
 lights on your last life. Game over shows your score in amber segment digits, with a chime for a new best. Every
 kilometre you drive adds to the odometer.
+
+### Brick Burst: 94.6 FM, channel 4
+
+Keep the ball in play with the paddle and clear the wall. The classic game, with no power-ups.
+
+| | |
+|---|---|
+| **Goal** | Clear every wall. The higher rows score more: 60 points for the top red row down to 10 for the purple. Clearing a wall adds 100 times the level. |
+| **Balls** | Three. Each waits on your paddle until you press Start, or launches by itself after three seconds. |
+| **Aim** | Where the ball lands on the paddle sets the angle it leaves at, up to 60 degrees from straight up. |
+| **Speed** | The ball gets quicker after 4 hits and again after 12, and each level starts a little faster. |
+| **Walls** | Six patterns (full, chequered, pyramid, pillars, a box, staggered), then they repeat at the new speed. |
+
+Hold a direction to slide the paddle. In the car the speedometer shows the ball's speed, fuel shows your balls left
+and heat the level.
 
 ## The dashboard: Night drive
 
@@ -65,7 +83,7 @@ buttons on touch screens. All of it is drawn in CSS, so there are no image files
 | **Tape counters** | Score and best score on rolling counter drums. |
 | **Warning lamps** | Blue: beating your best. Green: lap complete. Amber: paused. Red: last life. |
 | **Rocker switches** | Sound, screen glow and scanlines, and the lights. Lights off gives the day look: sunlit vinyl and cream dials. |
-| **Look knob** | Dash, TV and Pocket. The TV and Pocket looks are coming. |
+| **Look knob** | Click it to switch to the TV. Your game comes with you, paused. The Pocket look is coming. |
 | **Odometer and trip** | The odometer counts every kilometre you've ever driven, saved on your device. The trip counts this session. |
 | **Glovebox** | Settings, looks, the trip reset, controls and credits, in a glovebox that drops open. |
 
@@ -82,28 +100,55 @@ buttons on touch screens. All of it is drawn in CSS, so there are no image files
 | Crash, fuel, lap, level up | A crunch, a pickup blip, a double beep, a rising note |
 | A new best, or finding the hidden station | A two-tone chime |
 
+## The woodgrain TV: Avocado den
+
+A walnut console set in a 70s living room, about 1974: avocado green, harvest gold, burnt orange and cream. On a
+desktop it stands on tapered legs; on a tablet it sits on the floor; on a phone it becomes a **portable**, with a
+chrome carry handle and the knob and speaker at the bottom.
+
+| Part | What it does |
+|---|---|
+| **Pull knob** | Pull to switch on. A thunk, then the picture opens out from a bright line as the tube warms up. |
+| **Channel knob** | Channels 2 to 13, as on a VHF dial. The games are on 2, 4, 7 and 9 in bold, the others are static, and one channel hides a secret. Tap the knob to click round to the next game, drag it, or focus it and use the arrow keys. |
+| **Cartridge slot** | Shows which game is in. A new cartridge drops in with a clunk. |
+| **Split-flap counters** | Score and best, styled after my [split-flap world clock](https://github.com/ShazMoghaddam/split-flap-world-clock). Each digit flips forward leaf by leaf, with a soft clatter. |
+| **Toggle switches** | Sound, picture (glow and scanlines) and the den lamp. Lamp off turns the room dusky, so the set glows. |
+| **Volume knob** | Mutes and unmutes. |
+| **Drawer** | The same settings as the glovebox, in a walnut drawer lined with cream felt. |
+
+### TV sounds
+
+| When | Sound |
+|---|---|
+| Switching on | A deep thunk, then the faint whine of the tube warming up |
+| Turning the knob | A heavy detent click at each channel, and static between games |
+| A new cartridge | A plastic clunk |
+| Scoring | Split-flap clatter as the digits turn |
+| Brick Burst | Square-wave blips: low off the paddle, and higher for each row of brick |
+
 ## The plan
 
 ### Three looks
 
-Players can switch looks at any time, and every game plays in every look. Phones start in the pocket handheld.
+Players can switch looks at any time, and every game plays in every look. Switching keeps your game where it was,
+paused. When the pocket handheld arrives, phones will start in it.
 
 | Look | Colours | Signature details |
 |---|---|---|
-| **Car dashboard** | Amber glow on dark brown | Score gauge, FM tuner game picker, LCD readouts, chunky dash buttons |
-| **Woodgrain TV** | Avocado green with woodgrain | Channel and volume knobs, cartridge label, silver toggle switches |
+| **Car dashboard** (built) | Amber glow on dark brown | Gauges, FM tuner game picker, drum counters, chunky dash buttons |
+| **Woodgrain TV** (built) | Avocado green with woodgrain | Channel and volume knobs, cartridge label, alloy toggle switches, split-flap counters |
 | **Pocket handheld** | Cream with orange stripes | D-pad, A and B buttons, speaker grille |
 
 ### Four games
 
 Every game needs one or two inputs, so it plays the same with keys, touch or a gamepad. Names are working titles.
 
-| Station | Game | What you do |
-|---|---|---|
-| 88.1 | **Lane Runner** | Steer between lanes and dodge oncoming cars |
-| 94.6 | **Brick Burst** | Bounce the ball and clear the wall |
-| 101.3 | **Moon Hop** | Thrust gently and land on the pad before the fuel runs out |
-| 107.9 | **Chopper** | Fly a helicopter and dodge incoming missiles |
+| Radio | TV | Game | What you do |
+|---|---|---|---|
+| 88.1 | 2 | **Lane Runner** (playable) | Steer between lanes and dodge oncoming cars |
+| 94.6 | 4 | **Brick Burst** (playable) | Bounce the ball and clear the wall |
+| 101.3 | 7 | **Moon Hop** | Thrust gently and land on the pad before the fuel runs out |
+| 107.9 | 9 | **Chopper** | Fly a helicopter and dodge incoming missiles |
 
 ### Build stages
 
@@ -115,8 +160,9 @@ Design comes first: each look is designed and signed off before it's built.
 | | Car dashboard design round: "Night drive", signed off |
 | v0.0.2 | The Night drive dashboard, built |
 | v0.1.0 | The engine and Lane Runner, the first playable game |
-| v0.2.0 | Install to home screen, offline play, comfort switches, accessibility audit (this release) |
-| v0.3.0 | Brick Burst and the woodgrain TV look |
+| v0.2.0 | Install to home screen, offline play, comfort switches, accessibility audit |
+| | Woodgrain TV design round: "Avocado den", signed off |
+| v0.3.0 | Brick Burst and the woodgrain TV look (this release) |
 | v0.4.0 | Moon Hop and the pocket handheld look |
 | v1.0.0 | Chopper, a shareable high-score card, and launch |
 
@@ -126,8 +172,10 @@ Design comes first: each look is designed and signed off before it's built.
 - **Any controls.** Keyboard, touch buttons of at least 44 px, or a gamepad.
 - **Comfortable.** Screen glow and scanlines, screen shake and vibration, and flashing each have their own switch in
   the glovebox. Reduce Motion is respected: decoration holds still and shaking stops, while the game itself plays on.
-- **Readable.** Text meets WCAG AA contrast, at night and by day. The tests check the colour pairs.
-- **Audited.** Every screen (ignition, dashboard night and day, glovebox, desktop and phone) passes an
+- **Readable.** Text meets WCAG AA contrast in every look: the dash at night and by day, the TV with the lamp on
+  and off. The tests check the colour pairs.
+- **Audited.** Every screen (the car's ignition, dash night and day, and glovebox; the TV's switch-on screen, the set
+  with the lamp on and off, and the drawer; on desktop and phone) passes an
   [axe-core](https://github.com/dequelabs/axe-core) audit against WCAG 2.2 AA with no issues, and every control is
   at least 44 px.
 - **Private and secure.** No accounts, no cookies, no trackers, nothing loaded from other sites, and a strict Content
@@ -136,23 +184,28 @@ Design comes first: each look is designed and signed off before it's built.
 ## How it's made
 
 Plain HTML, CSS and JavaScript with no framework, no build step and no dependencies. Games draw on a small canvas
-that is scaled up in whole steps, so pixels stay crisp. Each look is a set of CSS variables, so switching looks needs
-no new code. Sound is made in code with the Web Audio API, so there are no audio files to download.
+that is scaled up in whole steps, so pixels stay crisp. One core owns the games, the controls, the settings and the
+sound, and hands the game screen to whichever look is showing, so a game carries on in the same state when you
+switch. Sound is made in code with the Web Audio API, so there are no audio files to download.
 
 ```
-index.html              the dashboard, ignition and glovebox
+index.html              both looks, their switch-on screens, and the glovebox or drawer
 manifest.webmanifest    name, icons and full-screen display for installing
 sw.js                   offline play: saves every file on the device
 css/base.css            fonts, reset, shared helpers, footer
 css/dash.css            the dashboard's parts and its phone and tablet layouts
+css/tv.css              the TV's parts, and its tablet set and phone portable
 css/themes/dash.css     Night drive colours, night and day
-js/main.js              wires the dashboard together
+css/themes/tv.css       Avocado den colours, lamp on and off
+js/main.js              the core: games, controls, settings and switching looks
 js/audio.js             every sound, made with the Web Audio API
 js/storage.js           settings and the odometer, saved on the device
 js/install.js           offline, the Install button and keeping the screen awake
-js/dash/                gauges, tape counters, tuner, stations and the game screen
-js/engine/              input from every device, and shared drawing helpers
-js/games/               one file per game (lane-runner.js)
+js/looks/               one file per look (dash.js, tv.js), each plugged into the core
+js/dash/                the car's gauges, drum counters, tuner and stations
+js/tv/                  the TV's channels, channel knob and split-flap counters
+js/engine/              the game screen, input from every device, and drawing helpers
+js/games/               one file per game (lane-runner.js, brick-burst.js)
 assets/fonts/           self-hosted fonts and their licences
 tests/                  checks run by npm test and CI
 ```
@@ -163,19 +216,23 @@ Every gap comes from one 8-point scale (4, 8, 12, 16, 24, 32 and 48 px), and the
 grouping: a label sits 8 px from its control, controls in a group are 12 to 16 px apart, separate groups 24 px,
 and the big sections of the dash 32 px. Rounded shapes inside other rounded shapes use the outer radius minus the
 padding, so their curves run parallel, and the radio and the switch row share one width so their edges line up.
-The rules are written at the top of `css/dash.css`.
+The rules are written at the top of `css/dash.css`, and the TV follows the same ones (`css/tv.css`): its cabinet,
+avocado surround, chrome rim and tube all curve in parallel.
 
 ### Controls
 
 | Action | Keyboard | Touch or mouse | Gamepad |
 |---|---|---|---|
-| Start the car | Enter on the key | Tap the key | |
+| Switch on | Enter on the key or the pull knob | Tap the key or the pull knob | |
 | Start, pause, carry on | Space, or Escape to pause | The Start button, or tap the screen | A or Start |
-| Steer | Left and right arrows | Steering buttons, or tap either side of the screen | D-pad or left stick |
-| Tune | Focus the dial, then arrows, Page Up and Page Down | Drag or scroll the dial | |
-| Pick a game | Tab to a preset, then Enter | Press a preset | |
+| Launch the ball (Brick Burst) | Space | The Launch button | A |
+| Steer or move the paddle | Left and right arrows (hold to slide the paddle) | The arrow buttons, or touch and hold either side of the screen | D-pad or left stick |
+| Tune the radio | Focus the dial, then arrows, Page Up and Page Down | Drag or scroll the dial | |
+| Change channel | Focus the knob, then arrows, Home, End and Page Up | Tap the knob for the next game, or drag it | |
+| Pick a game in the car | Tab to a preset, then Enter | Press a preset | |
+| Switch look | The Look knob, or the Look section of the glovebox or drawer | The same | |
 
-The game pauses by itself when you open the glovebox, switch tabs or tune away.
+The game pauses by itself when you open the glovebox or drawer, switch tabs, change the game or switch looks.
 
 There are no single-letter shortcuts, so screen reader and speech users never trigger anything by accident.
 
@@ -194,8 +251,9 @@ see [SECURITY.md](SECURITY.md).
 ## Licence
 
 The code is [MIT licensed](LICENSE). The fonts are self-hosted under their own licences:
-[Michroma](assets/fonts/OFL-michroma.txt), [Oswald](assets/fonts/OFL-oswald.txt), [VT323](assets/fonts/OFL-vt323.txt)
-and [Space Mono](assets/fonts/OFL-space-mono.txt) under the SIL Open Font License, and
+[Michroma](assets/fonts/OFL-michroma.txt), [Oswald](assets/fonts/OFL-oswald.txt), [Jost](assets/fonts/OFL-jost.txt),
+[Bebas Neue](assets/fonts/OFL-bebas-neue.txt), [VT323](assets/fonts/OFL-vt323.txt) and
+[Space Mono](assets/fonts/OFL-space-mono.txt) under the SIL Open Font License, and
 [Yellowtail](assets/fonts/APACHE-yellowtail.txt) under the Apache License 2.0.
 
 ---

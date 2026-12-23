@@ -2,6 +2,38 @@
 
 All notable changes to Hi-Fi Arcade are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## v0.3.0 (2026-12-23)
+
+**Brick Burst, and the woodgrain TV.** A second game, and a second look to play it in.
+
+- **Brick Burst:** the classic wall game on 94.6 FM and TV channel 4. Three balls, six wall patterns, higher rows
+  scoring more, and a ball that speeds up as you go. Aim by where the ball lands on the paddle. No power-ups.
+- **The Avocado den TV:** a walnut console set from about 1974, with an avocado surround and a curved chrome-rimmed
+  tube. It stands on tapered legs on desktops, sits on the floor on tablets, and becomes a portable with a carry
+  handle on phones.
+- **Pull to switch on:** a thunk, then the picture opens out from a bright line as the tube warms up.
+- **Channel knob:** channels 2 to 13, with the games on 2, 4, 7 and 9. Tap it to click round to the next game, drag
+  it, or use the arrow keys. One channel hides a secret.
+- **Split-flap score and best**, styled after the split-flap world clock, flipping leaf by leaf with a soft clatter.
+- **Cartridge slot, alloy toggles and the den lamp:** the cartridge shows which game is in; the toggles switch sound,
+  picture and the lamp, and lamp off turns the room dusky.
+- **The Drawer:** the TV's settings panel, a walnut drawer lined with cream felt.
+- **Switch looks mid-game:** the car's Look knob, or the Look section of the glovebox or drawer. Your game comes with
+  you, paused, on the matching station or channel. Your look is remembered.
+- **In the car, Brick Burst plays along too:** the ball's speed on the speedometer, balls left on the fuel gauge,
+  the level on the heat gauge.
+- **A best score for each game.** Your Lane Runner best from earlier versions carries over.
+- **Hold to move:** holding an arrow key, an arrow button, a gamepad direction or either side of the screen keeps
+  the paddle sliding. Lane Runner still moves one lane per press.
+- **Sounds:** the TV's power-on, channel clicks, cartridge clunk and flap clatter, and square-wave blips for Brick
+  Burst, all made in code.
+- **Fonts:** Jost for the TV's labels and Bebas Neue for its flaps and cartridge, self-hosted.
+- **Under the hood:** one core now owns the games, controls, settings and sound, and each look plugs into it.
+  The game screen moved to `js/engine/screen.js`.
+- **Checks:** Brick Burst's rules are tested, including a five-minute game that never lets the ball escape the
+  walls. The TV's colour pairs are tested for WCAG AA with the lamp on and off, and every screen in both looks passes
+  axe-core against WCAG 2.2 AA with no issues.
+
 ## v0.2.0 (2026-12-23)
 
 **Install it like an app, and play offline.**

@@ -20,6 +20,15 @@ on any screen.
 - **No dependencies, no tracking, nothing loaded from other sites.**
 - **No emojis and no em dashes.** Icons are drawn as SVG.
 
+## How a game or a look plugs in
+
+- **A game** lives in `js/games/`, with its rules (`update`) kept apart from its picture (`draw`) so the rules can
+  be tested in Node. It exposes `state`, `update(dt, presses, held)`, `draw(g, options)`, `pause()` and `kmh` (for
+  the car's speedometer), and gets a station in `js/dash/stations.js` and a channel in `js/tv/channels.js`.
+- **A look** lives in `js/looks/` and plugs into the core in `js/main.js`. It gives the core its root element, its
+  switch-on screen, the place the game screen sits, and `enter`, `leave`, `follow` and `frame`. Buttons marked
+  `data-action`, `data-setting`, `data-volume`, `data-open-panel` and `data-power-on` are wired up by the core.
+
 ## Running it
 
 ```bash

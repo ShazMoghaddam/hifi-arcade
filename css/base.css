@@ -7,6 +7,9 @@
 @font-face { font-family: "VT323"; src: url("../assets/fonts/vt323.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Space Mono"; src: url("../assets/fonts/space-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Space Mono"; src: url("../assets/fonts/space-mono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Jost"; src: url("../assets/fonts/jost-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Jost"; src: url("../assets/fonts/jost-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Bebas Neue"; src: url("../assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 :root {
   --script: "Yellowtail", "Brush Script MT", cursive;
@@ -14,6 +17,8 @@
   --drum: "Oswald", "Arial Narrow", sans-serif;
   --lcd: "VT323", "Courier New", monospace;
   --mono: "Space Mono", ui-monospace, monospace;
+  --futura: "Jost", "Futura", "Century Gothic", sans-serif;
+  --flap: "Bebas Neue", "Oswald", "Arial Narrow", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -36,6 +41,14 @@ button { font: inherit; color: inherit; }
 a { color: var(--link); text-underline-offset: 3px; }
 a:hover { color: var(--link-hover); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+
+/* Anything marked hidden stays hidden, whatever display a look's layout gives it */
+[hidden] { display: none !important; }
+
+/* The looks share one <main>; only the one showing takes up the page */
+.looks { flex: 1; display: flex; flex-direction: column; }
+.looks > .dash, .looks > .tv { flex: 1; }
+.looks > .screen { display: none; }
 
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 

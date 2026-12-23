@@ -1,0 +1,85 @@
+/* The woodgrain TV look, "Avocado den": a walnut console set in a 70s living room, about 1974.
+   Avocado green, harvest gold, burnt orange and cream on walnut. The tests check the main text
+   pairs pass WCAG AA. */
+.theme-tv {
+  /* The room */
+  --wall: #E2D2AE;
+  --wall-2: #D6C49C;
+  --wall-dot-1: rgba(201, 97, 31, 0.10);
+  --wall-dot-2: rgba(217, 164, 43, 0.14);
+  --floor-1: #7A4A26;
+  --floor-2: #8A5630;
+  --floor-3: #6B4426;
+  --room-ink: #2A1A0E;
+  --room-muted: #5A3A1E;
+  --room-accent: #8A3A10;
+
+  /* The set */
+  --avocado: #7A8838;
+  --avocado-2: #5E6B2A;
+  --avocado-3: #56622A;
+  --avocado-4: #3F4A1B;
+  --gold: #D9A42B;
+  --gold-lit: #FFDC85;
+  --gold-btn: #F2C14E;
+  --orange: #C9611F;
+  --cream: #EFE6D2;
+  --cream-ink: #F5EFDF;
+  --knob-ink: #DCD7B4;
+  --panel-ink: #EFE6D2;
+  --alloy-1: #BDB7AD;
+  --alloy-2: #CBC5BB;
+  --alloy-3: #C2BCB2;
+  --alloy-ink: #1E1711;
+  --chrome-hi: #F4F1EA;
+  --chrome-mid: #8E887E;
+  --chrome-lo: #5D574F;
+  --chrome-end: #D9D4CB;
+  --flap-ink: #ECE6D2;
+  --glass: #0B0F0C;
+
+  /* Shared names that the page frame (footer, links, focus ring, panel) uses */
+  --vinyl: var(--wall);
+  --letter: var(--room-ink);
+  --muted: #4A2C14;
+  --hood-edge: #B79A6C;
+  --link: #6E2A08;
+  --link-hover: #2A1A0E;
+  --focus: #2A1A0E;
+  --foot-triangle: #5E6B2A;
+  --brand-ink: #4A2A14;
+
+  /* Walnut veneer, the same recipe as the car's fascia, a little warmer */
+  --walnut:
+    linear-gradient(180deg, rgba(255, 236, 205, 0.12), transparent 30%),
+    repeating-linear-gradient(91deg, rgba(20, 8, 2, 0.22) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(89deg, rgba(255, 214, 160, 0.06) 0 1px, transparent 1px 17px),
+    radial-gradient(ellipse 20% 160% at 22% 50%, rgba(20, 8, 2, 0.3), transparent 70%),
+    radial-gradient(ellipse 16% 140% at 70% 40%, rgba(20, 8, 2, 0.22), transparent 70%),
+    linear-gradient(180deg, #6B4426, #4A2C17 60%, #3D2412);
+  --leather-grain:
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.6px) 0 0 / 5px 5px,
+    radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1.6px) 2px 3px / 7px 7px;
+  --stitch: rgba(201, 160, 110, 0.42);
+}
+
+/* Lamp off: the den goes dusky, and the set's picture is the brightest thing in the room */
+.theme-tv[data-lamp="off"] {
+  --wall: #4E4330;
+  --wall-2: #3E3526;
+  --wall-dot-1: rgba(201, 97, 31, 0.08);
+  --wall-dot-2: rgba(217, 164, 43, 0.08);
+  --floor-1: #3E2614;
+  --floor-2: #4A2E18;
+  --floor-3: #362010;
+  --room-ink: #F2E6CC;
+  --room-muted: #E2CDA8;
+  --room-accent: #FFDC85;
+  --letter: #F2E6CC;
+  --muted: #E2CDA8;
+  --hood-edge: #6B5A3E;
+  --link: #FFDC85;
+  --link-hover: #FFFFFF;
+  --focus: #FFDC85;
+  --brand-ink: #FFDC85;
+}
