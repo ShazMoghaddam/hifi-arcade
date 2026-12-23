@@ -1,0 +1,364 @@
+/* The Avocado den. A walnut console TV in a 70s living room: on desktops it stands on tapered
+   legs, on tablets it sits on the floor, and on phones it becomes a portable with a carry handle.
+
+   SPACING: the same 8-point scale as the car dash (--sp-1 to --sp-7), used by the same rules:
+   gaps grow with the level of grouping.
+
+   CORNERS: shapes inside shapes use the outer radius minus the padding between them, so the
+   cabinet, the avocado surround, the chrome rim and the tube all curve in parallel.
+
+   MATERIALS: walnut veneer for the cabinet and the drawer, an avocado-lacquered surround,
+   chrome on the tube's rim and the knobs, brushed alloy for the switch plate, and woven
+   avocado cloth over the speaker. */
+
+.theme-tv {
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --page-x: clamp(var(--sp-4), 3.3vw, var(--sp-7));
+  --cab-r: 28px; --cab-pad: var(--sp-6);
+  --sur-r: calc(var(--cab-r) - var(--sp-3)); --sur-pad: var(--sp-5);
+  --panel-w: 272px;
+  --knob: 160px;
+}
+
+body.theme-tv {
+  background:
+    radial-gradient(circle at 50% 50%, var(--wall-dot-1) 0 18px, transparent 19px) 0 0 / 52px 52px,
+    radial-gradient(circle at 50% 50%, var(--wall-dot-2) 0 8px, transparent 9px) 26px 26px / 52px 52px,
+    linear-gradient(180deg, var(--wall) 0%, var(--wall-2) 100%);
+  color: var(--room-ink);
+  font-family: var(--futura);
+  transition: background-color 0.6s ease;
+}
+
+.tv {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-5);
+  width: min(100%, 1440px); margin: 0 auto;
+  padding: var(--sp-5) var(--page-x) 0;
+}
+/* The floor: oak boards, under the set */
+.tv::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; z-index: 0;
+  background: repeating-linear-gradient(90deg, var(--floor-1) 0 3px, var(--floor-2) 3px 5px, var(--floor-3) 5px 9px);
+  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.25);
+}
+.tv > * { position: relative; z-index: 1; }
+
+/* ---------- Header ---------- */
+.tv-head { align-self: stretch; display: flex; align-items: center; gap: var(--sp-4) var(--sp-5); flex-wrap: wrap; }
+.tv-badge { margin: 0; font-family: var(--script); font-weight: 400; font-size: clamp(34px, 4vw, 48px); line-height: 1; padding-bottom: var(--sp-1); color: var(--brand-ink); }
+.tv-readout { margin: 0 0 0 auto; display: flex; align-items: center; gap: var(--sp-3); font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--room-muted); }
+.tv-readout-name { color: var(--room-accent); }
+.tv-readout-rule { width: 40px; height: 2px; background: currentColor; opacity: 0.5; }
+.tv-drawer {
+  min-height: 44px; padding: 0 var(--sp-4); border: 0; border-radius: 22px; cursor: pointer;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome-mid) 55%, var(--chrome-end));
+  box-shadow: 0 3px 0 var(--chrome-lo); color: var(--alloy-ink);
+  font-family: var(--futura); font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+}
+.tv-drawer:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--chrome-lo); }
+
+/* ---------- The set ---------- */
+.tv-set { width: min(100%, 1240px); display: flex; flex-direction: column; align-items: center; }
+.tv-handle { display: none; }
+.tv-cabinet {
+  width: 100%;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: var(--sp-5);
+  padding: var(--cab-pad); border-radius: var(--cab-r);
+  background: var(--walnut);
+  box-shadow: 0 24px 40px rgba(60, 30, 10, 0.45), inset 0 1px 0 rgba(255, 236, 205, 0.18);
+}
+
+/* Avocado-lacquered surround, then the chrome rim, then the curved tube */
+.tv-surround {
+  display: flex; align-items: center; padding: var(--sur-pad); border-radius: var(--sur-r);
+  background: linear-gradient(180deg, var(--avocado), var(--avocado-2));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.15), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+}
+.tv-crt {
+  position: relative; flex: 1; padding: var(--sp-2);
+  /* A tube is wider than it is tall and bulges at the corners, so its corners are elliptical */
+  border-radius: 60px / 48px;
+  background: linear-gradient(180deg, var(--chrome-hi) 0%, var(--chrome-mid) 45%, var(--chrome-lo) 55%, var(--chrome-end) 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+.tv-crt .screen {
+  display: block; width: 100%; aspect-ratio: 16 / 10;
+  border-radius: 52px / 40px; background: var(--glass);
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  box-shadow: none; filter: none;
+}
+.tv-crt-fx {
+  position: absolute; inset: var(--sp-2); border-radius: 52px / 40px; pointer-events: none;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85), inset 0 0 0 4px #050605;
+}
+/* Picture on: scanlines, the glass's curve catching the lamp, and a soft glow */
+[data-glow="on"] .tv-crt-fx {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0 2px, transparent 2px 4px),
+    radial-gradient(ellipse 70% 55% at 30% 22%, rgba(255, 255, 255, 0.09), transparent 60%);
+}
+[data-glow="on"][data-engine="on"] .tv-crt .screen { filter: drop-shadow(0 0 8px rgba(230, 240, 220, 0.18)); }
+[data-lamp="off"] .tv-crt-fx { background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0 2px, transparent 2px 4px); }
+[data-glow="off"] .tv-crt-fx { background: none; }
+
+/* Switching on: the picture opens out from a bright line, as the tube warms up */
+.tv-crt.is-warming .screen { animation: warm 0.7s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes warm {
+  0% { transform: scale(1, 0.006); filter: brightness(6); }
+  35% { transform: scale(1, 0.006); filter: brightness(6); }
+  70% { transform: scale(1, 1.04); filter: brightness(1.6); }
+  100% { transform: none; filter: none; }
+}
+
+/* ---------- The side panel ---------- */
+.tv-panel {
+  display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0;
+  color: var(--panel-ink);
+}
+.tv-label { font-family: var(--futura); font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--panel-ink); }
+
+/* The cartridge slot: a dark mouth with a cream label standing up out of it */
+.tv-slot {
+  height: 64px; display: flex; align-items: flex-end; padding: 0 var(--sp-3); overflow: hidden;
+  border-radius: 8px; background: #1E1711; box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8);
+}
+.tv-cart {
+  flex: 1; margin: 0; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px var(--sp-3);
+  padding: var(--sp-2) var(--sp-3) 10px; border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--cream), #E2D5B8); color: var(--room-ink);
+}
+[data-lamp="off"] .tv-cart { color: #2A1A0E; }
+.tv-cart-stripes { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; }
+.tv-cart-stripes span { height: 3px; background: var(--orange); }
+.tv-cart-stripes span:nth-child(2) { background: var(--gold); }
+.tv-cart-stripes span:nth-child(3) { background: #6E7B33; }
+.tv-cart-name { font-family: var(--flap); font-size: 22px; line-height: 1.1; letter-spacing: 0.5px; color: #2A1A0E; }
+.tv-cart-no { font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #4A3420; }
+.tv-cart.is-empty { opacity: 0; transform: translateY(70%); }
+.tv-cart.is-loading { animation: cart 0.32s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes cart { from { transform: translateY(80%); } }
+
+/* Channel knob and volume */
+.tv-knobs { display: flex; align-items: center; justify-content: space-between; }
+.tv-knob-wrap { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.tv-knob { width: var(--knob); height: var(--knob); border-radius: 50%; cursor: grab; touch-action: none; }
+.tv-knob:active { cursor: grabbing; }
+.tv-knob:focus-visible { outline: 3px solid var(--gold-lit); outline-offset: 4px; }
+.tv-knob-plate {
+  position: relative; width: 100%; height: 100%; border-radius: 50%;
+  background: radial-gradient(circle, var(--avocado-2) 0 60%, var(--avocado-3) 61%);
+  box-shadow: 0 0 0 3px var(--avocado-4), 0 6px 12px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+.tv-knob-num {
+  position: absolute; left: 50%; top: 50%;
+  font-family: var(--futura); font-size: calc(var(--knob) * 0.08); font-weight: 500; line-height: 1;
+  color: var(--knob-ink);
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(calc(var(--knob) * -0.42)) rotate(calc(var(--angle) * -1));
+}
+.tv-knob-num.is-game { color: var(--cream-ink); font-weight: 600; font-size: calc(var(--knob) * 0.09); }
+.tv-knob-num.is-on { color: var(--gold-lit); }
+.tv-knob-skirt {
+  position: absolute; inset: 22%; border-radius: 50%;
+  background: repeating-conic-gradient(#2A2420 0deg 5deg, #3A332D 5deg 10deg);
+  box-shadow: 0 0 0 3px #C9C4BA, 0 4px 8px rgba(0, 0, 0, 0.6);
+  transform: rotate(var(--turn, -150deg)); transition: transform 0.12s ease-out;
+}
+.tv-knob-cap {
+  position: absolute; inset: 26%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #FFFFFF, #C9C4BA 45%, #6E685F 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+.tv-knob-pointer { position: absolute; left: calc(50% - 2px); top: 2px; width: 4px; height: 30%; border-radius: 2px; background: var(--gold-lit); box-shadow: 0 0 4px rgba(255, 220, 133, 0.6); }
+
+.tv-volume { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 64px; padding: 0; border: 0; background: none; cursor: pointer; }
+.tv-volume-cap {
+  position: relative; display: block; width: 64px; height: 64px; border-radius: 50%;
+  background: repeating-conic-gradient(#2A2420 0deg 6deg, #3A332D 6deg 12deg);
+  box-shadow: 0 0 0 4px #E8E3DA, 0 0 0 6px #6E685F, 0 6px 10px rgba(0, 0, 0, 0.5);
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.tv-volume-mark { position: absolute; left: calc(50% - 2px); top: 6px; width: 4px; height: 16px; border-radius: 2px; background: var(--gold); }
+.tv-volume[aria-pressed="false"] .tv-volume-cap { transform: rotate(-130deg); }
+.tv-volume[aria-pressed="false"] .tv-volume-mark { background: #6E685F; }
+
+/* Brushed-alloy switch plate with three bat toggles: up is on */
+.tv-toggles {
+  display: flex; justify-content: space-between; padding: var(--sp-3) var(--sp-4); border-radius: 10px;
+  background: repeating-linear-gradient(90deg, var(--alloy-1) 0 1px, var(--alloy-2) 1px 2px, var(--alloy-3) 2px 4px);
+  box-shadow: 0 0 0 2px var(--chrome-lo), 0 0 0 4px var(--chrome-end);
+}
+.tv-toggle { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 48px; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.tv-toggle .tv-label { font-size: 10px; letter-spacing: 2px; color: var(--alloy-ink); }
+.tv-toggle-slot { position: relative; display: block; width: 22px; height: 40px; border-radius: 11px; background: #1E1711; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8); }
+.tv-toggle-lever {
+  position: absolute; left: 4px; top: 18px; width: 14px; height: 18px; border-radius: 7px;
+  background: linear-gradient(180deg, var(--chrome-hi), var(--chrome-mid)); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+  transition: top 0.12s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.tv-toggle[aria-pressed="true"] .tv-toggle-lever { top: 4px; }
+
+/* Score and best: a matched pair of split-flap counters */
+.tv-counters { display: flex; justify-content: space-between; gap: var(--sp-3); }
+.tv-counter { display: flex; flex-direction: column; gap: var(--sp-1); }
+
+.flap {
+  --fw: 18px; --fh: 30px;
+  display: flex; gap: 3px; padding: 4px; border-radius: 6px; background: #0B0C0D;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 2px var(--chrome-lo), 0 0 0 3px var(--chrome-end);
+}
+.flap-cell { position: relative; width: var(--fw); height: var(--fh); perspective: 120px; border-radius: 3px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.flap-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; }
+.flap-half > span { display: block; height: var(--fh); line-height: var(--fh); text-align: center; font-family: var(--flap); font-size: calc(var(--fh) * 0.86); color: var(--flap-ink); }
+.flap-top { top: 0; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #2A2B2E, #1D1E1F); transform-origin: 50% 100%; }
+.flap-bottom { top: 50%; border-radius: 0 0 3px 3px; background: linear-gradient(180deg, #1A1B1C, #161718); transform-origin: 50% 0; }
+.flap-bottom > span { margin-top: calc(var(--fh) / -2); }
+/* The hinge across the middle */
+.flap-cell::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #050505; z-index: 3; }
+.flap-leaf-top, .flap-leaf-bottom { z-index: 2; visibility: hidden; }
+.flap-cell.is-flipping .flap-leaf-top { visibility: visible; animation: leaf-top 40ms ease-in forwards; }
+.flap-cell.is-flipping .flap-leaf-bottom { visibility: visible; transform: rotateX(90deg); animation: leaf-bottom 40ms ease-out 40ms forwards; }
+@keyframes leaf-top { to { transform: rotateX(-90deg); } }
+@keyframes leaf-bottom { to { transform: rotateX(0deg); } }
+
+/* Game controls, built into the set below the counters */
+.tv-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.tv-move {
+  width: 64px; height: 52px; border: 0; border-radius: 26px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #8C9A45, var(--avocado-2));
+  box-shadow: 0 0 0 3px var(--chrome-end), 0 4px 0 var(--avocado-4);
+  touch-action: none;
+}
+.tv-move svg { width: 24px; height: 24px; fill: none; stroke: var(--cream-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.tv-move:active { transform: translateY(2px); box-shadow: 0 0 0 3px var(--chrome-end), 0 2px 0 var(--avocado-4); }
+.tv-start {
+  flex: 1; min-height: 48px; padding: 0 var(--sp-4); border: 0; border-radius: 24px; cursor: pointer;
+  background: linear-gradient(180deg, var(--gold-btn), var(--gold)); box-shadow: 0 4px 0 #8A6A14;
+  color: #2A1A0E; font-family: var(--futura); font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+}
+.tv-start:active { transform: translateY(3px); box-shadow: 0 1px 0 #8A6A14; }
+
+/* Woven avocado cloth over the speaker */
+.tv-grille {
+  flex: 1; min-height: 32px; border-radius: 10px;
+  background: repeating-linear-gradient(90deg, var(--avocado-2) 0 3px, #48531F 3px 6px);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 2px #3D2412, 0 0 0 4px rgba(255, 220, 170, 0.15);
+}
+
+/* Tapered walnut legs, reaching down to the floor */
+.tv-legs { display: flex; justify-content: space-between; width: 90%; height: 72px; margin-top: -4px; }
+.tv-legs span { width: 30px; background: linear-gradient(90deg, #3D2412, #6B4426 50%, #3D2412); clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%); }
+
+/* The page footer stands on the floor too */
+.theme-tv .site-foot { border-top-color: #3D2412; }
+
+/* ---------- Switching on: pull the knob ---------- */
+.tv-power {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--sp-5);
+  background: radial-gradient(ellipse at 50% 45%, #2A2014, #120C06 75%);
+  transition: opacity 0.5s ease 0.5s, visibility 0s linear 1s;
+  font-family: var(--futura);
+}
+.tv-power.is-gone { opacity: 0; visibility: hidden; }
+.tv-power-inner { display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); text-align: center; max-width: 420px; }
+.tv-power-badge { margin: 0; font-family: var(--script); font-size: clamp(44px, 9vw, 72px); line-height: 1; padding-bottom: var(--sp-3); color: var(--gold-lit); }
+/* A dark tube, with the last speck of light from when it was switched off */
+.tv-power-glass {
+  width: 220px; aspect-ratio: 16 / 10; border-radius: 34px / 26px; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 45%, #1A211C, #050605 80%);
+  box-shadow: 0 0 0 8px #3D2412, 0 0 0 12px var(--avocado-2), 0 16px 30px rgba(0, 0, 0, 0.6);
+}
+.tv-power-dot { width: 4px; height: 4px; border-radius: 50%; background: #F3F0E0; box-shadow: 0 0 10px 3px rgba(243, 240, 224, 0.6); opacity: 0.7; }
+.tv-pull { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); min-height: 44px; padding: var(--sp-2); border: 0; background: none; cursor: pointer; color: var(--gold-lit); }
+.tv-pull-knob { display: flex; align-items: center; transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.tv-pull-shaft { width: 26px; height: 10px; background: linear-gradient(180deg, var(--chrome-hi), var(--chrome-lo)); }
+.tv-pull-cap { width: 72px; height: 72px; border-radius: 50%; background: repeating-conic-gradient(#2A2420 0deg 6deg, #3A332D 6deg 12deg); box-shadow: 0 0 0 4px #E8E3DA, 0 0 0 6px #6E685F, 0 8px 14px rgba(0, 0, 0, 0.6); }
+.tv-pull:hover .tv-pull-knob, .tv-pull:focus-visible .tv-pull-knob { transform: translateX(6px); }
+.tv-pull.is-turned .tv-pull-knob { transform: translateX(18px); }
+.tv-pull-label { font-size: 13px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; }
+.tv-power-note { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.6; color: #E2CDA8; }
+.tv-pull:focus-visible { outline-color: var(--gold-lit); }
+
+/* ---------- The drawer: the same settings as the glovebox, in a walnut drawer lined with cream felt ---------- */
+.theme-tv .glovebox { background: #F3ECDC; color: #2A1A0E; font-family: var(--futura); font-size: 15px; box-shadow: 0 0 0 3px #3D2412, 0 30px 60px rgba(40, 20, 5, 0.6); }
+.theme-tv .glovebox-lid { background: var(--walnut); }
+.theme-tv .glovebox-inner { background: #F3ECDC; }
+.theme-tv .glovebox h2 { color: var(--avocado-2); }
+.theme-tv .glovebox h3 { font-family: var(--futura); font-weight: 600; color: #4A2C14; }
+.theme-tv .gb-section { border-top: 2px solid #D6C49C; }
+.theme-tv .glovebox a { color: #6E2A08; }
+.theme-tv .glovebox :focus-visible { outline-color: #2A1A0E; }
+.theme-tv .gb-toggle input, .theme-tv .gb-looks input { accent-color: var(--avocado-2); }
+.theme-tv .gb-button, .theme-tv .gb-looks .is-soon { color: #6E5A3A; }
+.theme-tv .gb-close { font-family: var(--futura); font-weight: 600; }
+.theme-tv .gb-looks .is-soon { color: #6E5A3A; }
+.theme-tv .gb-close { background: linear-gradient(180deg, var(--gold-btn), var(--gold)); color: #2A1A0E; box-shadow: 0 3px 0 #8A6A14; }
+
+/* ---------- Tablets and small laptops: the set sits on the floor ---------- */
+@media (max-width: 1100px) {
+  /* The panel loses the speaker cloth and stands the counters side by side, so it is no taller than the tube */
+  .theme-tv { --panel-w: 236px; --knob: 120px; --cab-pad: var(--sp-5); --sur-pad: var(--sp-4); --cab-r: 24px; }
+  .tv-legs { display: none; }
+  .tv-set { margin-bottom: var(--sp-5); }
+  .tv-panel { gap: var(--sp-3); justify-content: center; }
+  .tv-slot { height: 56px; }
+  .tv-cart-name { font-size: 19px; }
+  .tv-crt { border-radius: 48px / 38px; }
+  .tv-crt .screen, .tv-crt-fx { border-radius: 40px / 30px; }
+  .tv-volume-cap { width: 52px; height: 52px; }
+  .tv-toggles { padding: var(--sp-2) var(--sp-3); }
+  .flap { --fw: 14px; --fh: 24px; gap: 2px; padding: 3px; }
+  .tv-counters { gap: var(--sp-2); }
+  .tv-grille { display: none; }
+}
+
+/* ---------- Phones: a 70s portable, with a chrome carry handle ---------- */
+@media (max-width: 700px) {
+  .theme-tv { --knob: 104px; --cab-pad: var(--sp-3); --cab-r: 26px; }
+  .tv { gap: var(--sp-3); padding-top: var(--sp-4); }
+  .tv::after { display: none; }
+  .tv-readout { display: none; }
+  .tv-drawer { margin-left: auto; }
+  .tv-handle {
+    display: block; width: 180px; height: 26px; margin-bottom: -14px;
+    border: 7px solid transparent; border-bottom: 0; border-radius: 22px 22px 0 0;
+    background: linear-gradient(var(--wall-2), var(--wall-2)) padding-box, linear-gradient(180deg, var(--chrome-hi), var(--chrome-mid) 50%, var(--chrome-end)) border-box;
+  }
+  .tv-cabinet {
+    grid-template-columns: minmax(0, 1fr); gap: var(--sp-3);
+    background: linear-gradient(180deg, #8C9A45 0%, #6E7B33 100%);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), inset 0 -4px 8px rgba(0, 0, 0, 0.25), 0 16px 26px rgba(60, 30, 10, 0.35);
+  }
+  .tv-surround { padding: 0; background: none; box-shadow: none; }
+  /* Gentler corners on the small tube, so the score in the corner of the picture stays clear */
+  .tv-crt { padding: 7px; border-radius: 26px / 22px; }
+  .tv-crt .screen, .tv-crt-fx { border-radius: 19px / 15px; }
+  .tv-crt-fx { inset: 7px; }
+  .tv-panel { display: grid; grid-template-areas: "counters" "controls" "knobs"; gap: var(--sp-3); }
+  .tv-slot, .tv-toggles, .tv-volume { display: none; }
+  .tv-counters { grid-area: counters; flex-direction: row; justify-content: center; gap: var(--sp-4); }
+  .tv-counter .tv-label { color: #1E1711; }
+  .flap { --fw: 16px; --fh: 28px; }
+  .tv-controls { grid-area: controls; padding-inline: var(--sp-2); }
+  .tv-move {
+    width: 76px; height: 76px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #4A423A, #1A1512);
+    box-shadow: 0 0 0 4px var(--chrome-end), 0 0 0 6px var(--chrome-lo), 0 6px 10px rgba(0, 0, 0, 0.4);
+  }
+  .tv-move svg { stroke: var(--gold-lit); }
+  .tv-start { flex: 0 1 auto; }
+  .tv-knobs { grid-area: knobs; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: 14px; background: var(--avocado-4); }
+  .tv-knobs .tv-label { display: none; }
+  /* The speaker moves down beside the knob, as on a portable */
+  .tv-grille { display: none; }
+  .tv-knobs::after {
+    content: ""; flex: 1; align-self: stretch; margin-block: var(--sp-2); border-radius: 8px;
+    background: radial-gradient(#2A3010 2.5px, transparent 3px) 0 0 / 10px 10px, var(--avocado-3);
+  }
+}
+
+/* Short landscape phones: let the tube use the height */
+@media (max-height: 520px) and (orientation: landscape) {
+  .tv-crt { max-width: calc((100vh - 60px) * 1.6); margin-inline: auto; }
+}

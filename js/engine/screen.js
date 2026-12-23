@@ -1,8 +1,8 @@
 // The game screen: a small canvas (320 by 200) scaled up in whole pixels, so everything stays
-// crisp. Lane Runner plays on 88.1; the other stations show title cards until their games arrive,
-// and the space between stations is static.
-import { nearest, signal } from "./stations.js";
-import { W, H, COLOURS, text, blink } from "../engine/draw.js";
+// crisp. It is shared by every look: the dash's radio and the TV's channel knob both tell it which
+// station is on and how clear it is. Games play when the signal is clear; games still to come
+// show title cards, and a weak signal is mixed with static.
+import { W, H, COLOURS, text, blink } from "./draw.js";
 
 const STEP = 1 / 60; // the game rules always move in fixed 60th-of-a-second steps
 
@@ -12,7 +12,8 @@ export function createScreen(canvas, { games = {}, input, onFrame, drawOptions =
   const g = canvas.getContext("2d");
   g.imageSmoothingEnabled = false;
 
-  let freq = 88.1;
+  let station = null; // the id of the station or channel that's on, or null for a dead channel
+  let strength = 0;   // 0 is all static, 1 is a clear picture
   let on = false;
   let raf = 0;
   let last = 0;
@@ -24,17 +25,6 @@ export function createScreen(canvas, { games = {}, input, onFrame, drawOptions =
   const pulse = (t) => drawOptions().flash === false || blink(t);
 
   const cards = {
-    "brick-burst"() {
-      const colours = ["#D9432F", "#E8762C", "#E3B23C", "#7E9A3E", "#2F7FB5"];
-      colours.forEach((c, r) => { for (let i = 0; i < 10; i++) { g.fillStyle = c; g.fillRect(36 + i * 25, 40 + r * 10, 22, 7); } });
-      const bx = 160 + Math.sin(clock * 1.7) * 90;
-      g.fillStyle = COLOURS.amberSoft;
-      g.fillRect(bx, 120 - Math.abs(Math.sin(clock * 3.1)) * 40, 5, 5);
-      g.fillStyle = COLOURS.orange;
-      g.fillRect(bx - 20, H - 26, 44, 5);
-      text(g, "BRICK BURST", 8, 6);
-      if (pulse(clock)) text(g, "COMING SOON", W / 2, 150, { size: 18, align: "center" });
-    },
     "moon-hop"() {
       g.strokeStyle = "#E3B23C";
       g.lineWidth = 2;
@@ -89,7 +79,7 @@ export function createScreen(canvas, { games = {}, input, onFrame, drawOptions =
     g.putImageData(img, 0, 0);
   }
 
-  const tunedGame = () => (signal(freq) === 1 ? games[nearest(freq).station.id] ?? null : null);
+  const tunedGame = () => (strength === 1 ? games[station] ?? null : null);
 
   function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000 || 0);
@@ -99,11 +89,12 @@ export function createScreen(canvas, { games = {}, input, onFrame, drawOptions =
     // Rules first, in fixed steps, so the game plays the same on every screen and frame rate.
     const game = tunedGame();
     const actions = input?.take() ?? new Set();
+    const held = input?.held() ?? new Set();
     if (game) {
       spare += dt;
       let first = true;
       while (spare >= STEP) {
-        game.update(STEP, first ? actions : new Set());
+        game.update(STEP, first ? actions : new Set(), held);
         first = false;
         spare -= STEP;
       }
@@ -113,15 +104,13 @@ export function createScreen(canvas, { games = {}, input, onFrame, drawOptions =
 
     g.fillStyle = COLOURS.glass;
     g.fillRect(0, 0, W, H);
-    const s = signal(freq);
-    if (s > 0) {
-      g.globalAlpha = s;
-      const station = nearest(freq).station;
-      if (games[station.id]) games[station.id].draw(g, { reduceMotion: reduceMotion(), ...drawOptions() });
-      else cards[station.id]?.();
+    if (strength > 0 && station) {
+      g.globalAlpha = strength;
+      if (games[station]) games[station].draw(g, { reduceMotion: reduceMotion(), ...drawOptions() });
+      else cards[station]?.();
       g.globalAlpha = 1;
     }
-    staticNoise((1 - s) * 0.85);
+    staticNoise((1 - strength) * 0.85);
     onFrame?.(dt);
 
     // With Reduce Motion on, title cards and static hold still; a game always keeps running.
@@ -147,13 +136,18 @@ export function createScreen(canvas, { games = {}, input, onFrame, drawOptions =
       on = value;
       if (on) { start(); redraw(); } else { cancelAnimationFrame(raf); raf = 0; }
     },
-    tune(f) {
-      const before = nearest(freq).station.id;
-      freq = f;
+    /** Show a station (or null for a dead channel) at a signal strength from 0 to 1. */
+    tune(id, level = 1) {
       // Tuning away from a game in play pauses it.
-      if (signal(f) < 1 || nearest(f).station.id !== before) games[before]?.pause?.();
+      if (station && (id !== station || level < 1)) games[station]?.pause?.();
+      station = id;
+      strength = id ? Math.max(0, Math.min(1, level)) : 0;
       start();
       redraw();
     },
+    /** Move the screen into another look's set, keeping the game where it was. */
+    moveTo(host) { if (canvas.parentElement !== host) host.prepend(canvas); redraw(); },
+    get on() { return on; },
+    get station() { return strength === 1 ? station : null; },
   };
 }

@@ -1,6 +1,6 @@
 // Every sound is made in code with the Web Audio API: no audio files to download.
 // Browsers only allow sound after the player does something, so the audio starts when the
-// key is turned.
+// key is turned or the TV is switched on.
 
 let ctx = null;
 let master = null;
@@ -121,6 +121,12 @@ export const sound = {
     staticGain.gain.setTargetAtTime(Math.max(0, Math.min(1, level)) * 0.06, ctx.currentTime, 0.05);
   },
 
+  /** The car's engine: running in the dash look, silent in the others. */
+  setIdle(on) {
+    if (!idleGain) return;
+    idleGain.gain.setTargetAtTime(on ? 0.012 : 0, ctx.currentTime, 0.2);
+  },
+
   /** The engine note follows the speedometer: a low idle at 0, a busier hum at speed. */
   setEngine(kmh) {
     if (!ctx || !idleOsc) return;
@@ -142,5 +148,25 @@ export const sound = {
   tick() { burst({ freq: 4200, q: 3, peak: 0.12, release: 0.015 }); },
   detent() { burst({ freq: 2400, q: 2, peak: 0.16, release: 0.025 }); },
   latch() { burst({ freq: 900, q: 1, peak: 0.25, release: 0.06 }); tone({ freq: 140, peak: 0.08, release: 0.12, at: 0.04 }); },
+  // ---------- The TV ----------
+  /** Switching on a valve set: a deep thunk, then the faint high whine of the tube warming up. */
+  powerOn() {
+    burst({ freq: 140, q: 0.7, peak: 0.4, attack: 0.002, release: 0.16, type: "lowpass" });
+    tone({ freq: 70, peak: 0.14, release: 0.25 });
+    tone({ freq: 7800, peak: 0.012, attack: 0.3, release: 1.6, at: 0.1, glideTo: 7400 });
+  },
+  /** The channel knob's heavy detent, one per channel. */
+  channel() { burst({ freq: 1500, q: 1.4, peak: 0.28, release: 0.035 }); burst({ freq: 300, q: 0.8, peak: 0.18, release: 0.05, type: "lowpass" }); },
+  /** One split-flap leaf falling. */
+  flap() { burst({ freq: 3400, q: 2.2, peak: 0.07, attack: 0.001, release: 0.018 }); },
+
+  // ---------- Brick Burst: square waves, like the 70s originals ----------
+  paddle() { tone({ freq: 220, type: "square", peak: 0.05, attack: 0.002, release: 0.06 }); },
+  wall() { tone({ freq: 165, type: "square", peak: 0.035, attack: 0.002, release: 0.04 }); },
+  /** Higher rows pop at higher notes. */
+  brick(row = 5) { tone({ freq: 330 + (5 - row) * 70, type: "square", peak: 0.05, attack: 0.002, release: 0.07 }); },
+  launch() { tone({ freq: 440, type: "square", peak: 0.045, release: 0.05 }); tone({ freq: 660, type: "square", peak: 0.045, release: 0.08, at: 0.06 }); },
+  lost() { tone({ freq: 392, type: "square", peak: 0.06, release: 0.5, glideTo: 98 }); },
+
   chime() { tone({ freq: 659, peak: 0.12, release: 1.2 }); tone({ freq: 523, peak: 0.12, release: 1.4, at: 0.45 }); },
 };

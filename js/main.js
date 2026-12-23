@@ -1,14 +1,16 @@
-// Hi-Fi Arcade: wires the Night drive dashboard together. Lane Runner plays on 88.1 and drives
-// every instrument; the other stations show title cards until their games arrive.
+// Hi-Fi Arcade: the core that every look shares. It owns the games, the game screen, the
+// controls, the settings and the sound, and hands the screen to whichever look is showing:
+// the Night drive car dash (js/looks/dash.js) or the Avocado den TV (js/looks/tv.js).
+// Switching looks keeps your game exactly where it was, paused.
 import { createStore } from "./storage.js";
 import { sound } from "./audio.js";
-import { createGauge } from "./dash/gauge.js";
-import { createTape } from "./dash/tape.js";
-import { createTuner } from "./dash/tuner.js";
-import { createScreen } from "./dash/screen.js";
-import { STATIONS, dialPosition, nearest, presetStations, signal } from "./dash/stations.js";
+import { createScreen } from "./engine/screen.js";
 import { createInput } from "./engine/input.js";
-import { createLaneRunner, MAX_LIVES, MAX_LEVEL } from "./games/lane-runner.js";
+import { createLaneRunner } from "./games/lane-runner.js";
+import { createBrickBurst } from "./games/brick-burst.js";
+import { createDashLook } from "./looks/dash.js";
+import { createTvLook } from "./looks/tv.js";
+import { nameOf } from "./tv/channels.js";
 import { registerOffline, setupInstall, createWakeLock } from "./install.js";
 
 registerOffline();
@@ -19,322 +21,291 @@ const body = document.body;
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store = createStore();
 let settings = store.get();
-let engineOn = false;
+let powered = false; // the car's engine is running, or the TV is switched on
 
 // The game screen draws text in VT323; make sure it has loaded before the first frame.
 document.fonts?.load("16px VT323");
 
-// ---------- Instruments ----------
-// Fuel shows your lives and heat shows the level: one mark per life and per level, so the
-// needles always rest on a mark.
-const speed = createGauge($("#g-speed"), { min: 0, max: 240, step: 20, labelEvery: 2, redFrom: 200, label: "KM/H" });
-const fuel = createGauge($("#g-fuel"), { min: 0, max: MAX_LIVES, step: 1, words: ["E", "1/2", "F"], lowIsRed: true, label: "FUEL" });
-const heat = createGauge($("#g-heat"), { min: 0, max: MAX_LEVEL, step: 1, words: ["C", "N", "H"], label: "HEAT" });
-const scoreTape = createTape($("#tape-score"), { width: 6, label: "Score" });
-const bestTape = createTape($("#tape-best"), { width: 6, label: "Best" });
-const odo = createTape($("#odo"), { width: 6, label: "Odometer, kilometres" });
-const trip = createTape($("#trip"), { width: 4, label: "Trip, tenths of a kilometre" });
-[scoreTape, odo, trip].forEach((t) => t.set(0));
-bestTape.set(settings.best);
+// ---------- Messages for screen readers ----------
+const status = $("#status");
+function announce(text) { status.textContent = ""; requestAnimationFrame(() => { status.textContent = text; }); }
 
-const lamps = Object.fromEntries($$(".lamp").map((li) => [li.dataset.lamp, li]));
-const lamp = (name, on) => lamps[name].classList.toggle("is-on", on);
-function flashLamp(name, ms = 900) { lamp(name, true); setTimeout(() => lamp(name, false), ms); }
-
-// ---------- Odometer and trip: real distance driven in Lane Runner ----------
-let odometer = settings.odometer;
-let tripKm = 0;
-let sinceSave = 0;
-function addDistance(metres) {
-  odometer += metres / 1000;
-  tripKm += metres / 1000;
-  sinceSave += metres;
-  odo.set(odometer);
-  trip.set(tripKm * 10);
-  if (sinceSave > 500) saveOdometer();
-}
-function saveOdometer() { sinceSave = 0; settings = store.set({ odometer }); }
-addEventListener("pagehide", saveOdometer);
-odo.set(odometer);
-
-// ---------- Lane Runner ----------
+// ---------- Games ----------
+// Every look hears about what happens in a game through `look.on(event, detail)`, so the dash
+// can flash a lamp or the TV can clatter its flaps, while the sounds and messages live here.
 const input = createInput();
-const laneRunner = createLaneRunner({
-  best: settings.best,
-  events: {
-    start() { sound.start(); announce("Go. Steer with the arrow keys or the steering buttons."); },
-    steer() { sound.tick(); },
-    distance: addDistance,
-    lap({ lap }) { sound.lap(); flashLamp("lap"); announce(`Lap ${lap}.`); },
-    level({ level }) { sound.levelUp(); announce(`Level ${level}.`); },
-    crash({ lives }) {
-      sound.crash();
-      if (settings.shake && !reduceMotion()) navigator.vibrate?.(90);
-      if (lives > 0) announce(lives === 1 ? "Crash. Last life." : `Crash. ${lives} lives left.`);
-    },
-    fuel({ lives }) { sound.fuel(); announce(`Fuel. ${lives} lives.`); },
-    bonus() { sound.fuel(); },
-    pause() { announce("Paused."); },
-    resume() { announce("Carry on."); },
+let look = null;
+const tell = (name, detail) => look?.on?.(name, detail);
+
+function saveBest(id, best) {
+  settings = store.set({ best: { ...settings.best, [id]: best } });
+}
+
+function commonEvents(id) {
+  return {
+    pause() { announce("Paused."); tell("pause"); },
+    resume() { announce("Carry on."); tell("resume"); },
+    level({ level }) { sound.levelUp(); announce(`Level ${level}.`); tell("level", { level }); },
     over({ score, best, newBest }) {
-      saveOdometer();
+      tell("over", { id, score, best, newBest });
       if (newBest) {
-        settings = store.set({ best });
-        bestTape.set(best);
+        saveBest(id, best);
         sound.chime();
         announce(`Game over. New best: ${score}.`);
       } else {
         announce(`Game over. You scored ${score}. Your best is ${best}.`);
       }
     },
-  },
-});
+  };
+}
 
-// Every frame, the dash reads the game: needles, counters, lamps and the engine note.
-const startBtn = $("#start");
+const games = {
+  "lane-runner": createLaneRunner({
+    best: settings.best["lane-runner"] ?? 0,
+    events: {
+      ...commonEvents("lane-runner"),
+      start() { sound.start(); announce("Go. Steer with the arrow keys or the steering buttons."); },
+      steer() { sound.tick(); },
+      distance(metres) { tell("distance", metres); },
+      lap({ lap }) { sound.lap(); tell("lap"); announce(`Lap ${lap}.`); },
+      crash({ lives }) {
+        sound.crash();
+        if (settings.shake && !reduceMotion()) navigator.vibrate?.(90);
+        if (lives > 0) announce(lives === 1 ? "Crash. Last life." : `Crash. ${lives} lives left.`);
+      },
+      fuel({ lives }) { sound.fuel(); announce(`Fuel. ${lives} lives.`); },
+      bonus() { sound.fuel(); },
+    },
+  }),
+  "brick-burst": createBrickBurst({
+    best: settings.best["brick-burst"] ?? 0,
+    events: {
+      ...commonEvents("brick-burst"),
+      start() { sound.start(); announce("Ball ready. Move the paddle with the arrow keys or buttons, and press Start to launch."); },
+      launch() { sound.launch(); },
+      paddle() { sound.paddle(); },
+      wall() { sound.wall(); },
+      brick({ row }) { sound.brick(row); },
+      lost({ lives }) {
+        sound.lost();
+        if (settings.shake && !reduceMotion()) navigator.vibrate?.(60);
+        if (lives > 0) announce(lives === 1 ? "Ball lost. Last ball." : `Ball lost. ${lives} balls left.`);
+      },
+    },
+  }),
+};
+
+/** What the Start button says right now, for the game on screen. */
+function startLabel(id) {
+  const game = games[id];
+  if (!game) return "Start";
+  const st = game.state;
+  if (st.mode === "playing") return st.served === false ? "Launch" : "Pause";
+  return { ready: "Start", paused: "Resume", over: "Again" }[st.mode] ?? "Start";
+}
+
+// ---------- The game screen ----------
 const wakeLock = createWakeLock();
 let shownMode = "";
-function updateDash() {
-  const st = laneRunner.state;
-  const tunedToGame = signal(tuner.freq) === 1 && nearest(tuner.freq).station.id === "lane-runner";
-  const inPlay = tunedToGame && (st.mode === "playing" || st.mode === "paused");
-  const kmh = tunedToGame && st.mode === "playing" ? laneRunner.kmh : 0;
-  speed.set(kmh);
-  sound.setEngine(kmh);
-  fuel.set(inPlay || st.mode === "over" ? st.lives : MAX_LIVES);
-  heat.set(inPlay ? st.level : 0);
-  // While you drive the counter moves in tens, so the drums roll calmly; game over shows the exact score.
-  if (st.mode === "over") scoreTape.set(st.score);
-  else if (st.mode !== "ready") scoreTape.set(Math.floor(st.score / 10) * 10);
-  // The blue lamp lights while you're beating your best (the saved best only updates at game over).
-  lamp("best", inPlay && st.best > 0 && st.score > st.best);
-  lamp("pause", inPlay && st.mode === "paused");
-  lamp("fuel", inPlay && st.lives === 1);
-  if (st.mode !== shownMode) {
-    shownMode = st.mode;
-    wakeLock.set(st.mode === "playing");
-    const label = { ready: "Start", playing: "Pause", paused: "Resume", over: "Again" }[st.mode];
-    startBtn.textContent = label;
-  }
-}
-
-// ---------- Screen and tuner ----------
 const screen = createScreen($("#screen"), {
-  games: { "lane-runner": laneRunner },
+  games,
   input,
-  onFrame: updateDash,
   drawOptions: () => ({ shake: settings.shake, flash: settings.flash }),
-});
-
-// The dial's numbers and ticks are placed by the same function as the needle, so they line up exactly.
-const scale = $("#dial-scale");
-const tickRow = $("#dial-ticks");
-for (let f = 88; f <= 108; f += 0.5) {
-  const pos = dialPosition(f).toFixed(4);
-  const tick = document.createElement("span");
-  tick.className = `dial-tick${f % 4 === 0 ? " is-major" : ""}`;
-  tick.style.setProperty("--pos", pos);
-  tickRow.append(tick);
-  if (f % 4 === 0) {
-    const num = document.createElement("span");
-    num.className = "dial-num";
-    num.textContent = String(f);
-    num.style.setProperty("--pos", pos);
-    scale.append(num);
-  }
-}
-
-const names = $("#dial-names");
-STATIONS.filter((s) => !s.hidden).forEach((s, i, all) => {
-  const span = document.createElement("span");
-  span.className = `dial-name${i === 0 ? " is-first" : ""}${i === all.length - 1 ? " is-last" : ""}`;
-  span.textContent = s.name;
-  span.style.setProperty("--pos", dialPosition(s.freq).toFixed(4));
-  names.append(span);
-});
-
-let saveFreqTimer = 0;
-let lastStation = null;
-const tuner = createTuner({
-  dial: $("#dial"),
-  needle: $("#needle"),
-  presets: $$(".preset"),
-  onDetent: () => sound.tick(),
-  onPreset: () => sound.clunk(),
-  onChange(freq, strength, station) {
-    screen.tune(freq);
-    sound.setStatic(engineOn ? 1 - strength : 0);
-    $("#readout-freq").textContent = `FM ${freq.toFixed(1)}`;
-    $("#readout-name").textContent = strength === 1 ? station.name : "Static";
-    if (strength === 1 && station !== lastStation) {
-      announce(station.hidden ? `You found ${station.name}.` : `Tuned to ${station.name}, ${freq.toFixed(1)}.`);
-      if (station.hidden && engineOn) sound.chime();
+  onFrame() {
+    const id = screen.station;
+    const game = games[id] ?? null;
+    look?.frame(id, game);
+    const mode = game?.state.mode ?? "none";
+    if (mode !== shownMode) {
+      shownMode = mode;
+      wakeLock.set(mode === "playing");
     }
-    lastStation = strength === 1 ? station : null;
-    clearTimeout(saveFreqTimer);
-    saveFreqTimer = setTimeout(() => { settings = store.set({ freq }); }, 400);
   },
 });
 
-// The Tune knob seeks to the next station on a preset, turning a notch each time.
-let seekTurn = 0;
-$("#seek").addEventListener("click", () => {
-  const list = presetStations();
-  const now = tuner.freq;
-  const next = list.find((s) => s.freq > now + 0.05) ?? list[0];
-  seekTurn += 40;
-  $("#seek .knob-cap").style.setProperty("--turn", `${seekTurn}deg`);
-  sound.detent();
-  tuner.glideTo(next.freq);
-});
-
-// ---------- Settings: rocker switches, the volume knob and the glovebox all stay in step ----------
+// ---------- Settings: every switch, knob and checkbox in every look stays in step ----------
 function apply(patch) {
   settings = store.set(patch);
   body.dataset.glow = settings.glow ? "on" : "off";
   body.dataset.lights = settings.lights;
+  body.dataset.lamp = settings.lamp ? "on" : "off";
   sound.setEnabled(settings.sound);
-  const on = { sound: settings.sound, glow: settings.glow, lights: settings.lights === "night", shake: settings.shake, flash: settings.flash };
-  for (const btn of $$(".rocker")) btn.setAttribute("aria-pressed", String(on[btn.dataset.setting]));
+  const on = { sound: settings.sound, glow: settings.glow, lights: settings.lights === "night", shake: settings.shake, flash: settings.flash, lamp: settings.lamp };
+  for (const btn of $$("[data-setting]:not(input)")) btn.setAttribute("aria-pressed", String(on[btn.dataset.setting]));
   for (const box of $$(".glovebox input[type=checkbox]")) box.checked = on[box.dataset.setting];
-  $("#volume").setAttribute("aria-pressed", String(settings.sound));
-  $("#volume").setAttribute("aria-label", settings.sound ? "Volume: sound on. Turn to mute." : "Volume: muted. Turn to switch sound on.");
-  $('meta[name="theme-color"]').setAttribute("content", settings.lights === "day" ? "#9C8466" : "#17110C");
+  for (const radio of $$('.glovebox input[name="look"]')) radio.checked = radio.value === settings.look;
+  for (const knob of $$("[data-volume]")) {
+    knob.setAttribute("aria-pressed", String(settings.sound));
+    knob.setAttribute("aria-label", settings.sound ? "Volume: sound on. Turn to mute." : "Volume: muted. Turn to switch sound on.");
+  }
+  looks[settings.look]?.themeColour && $('meta[name="theme-color"]').setAttribute("content", looks[settings.look].themeColour());
 }
+
+const SAID = {
+  sound: (s) => (s.sound ? "Sound on." : "Sound off."),
+  glow: (s) => (s.glow ? "Screen glow on." : "Screen glow off."),
+  lights: (s) => (s.lights === "night" ? "Night lights on." : "Day look."),
+  shake: (s) => (s.shake ? "Screen shake on." : "Screen shake off."),
+  flash: (s) => (s.flash ? "Flashing on." : "Flashing off."),
+  lamp: (s) => (s.lamp ? "Lamp on." : "Lamp off."),
+};
 
 function toggle(key) {
   const patch = key === "lights" ? { lights: settings.lights === "night" ? "day" : "night" } : { [key]: !settings[key] };
   sound.tick();
   apply(patch);
-  announce({
-    sound: settings.sound ? "Sound on." : "Sound off.",
-    glow: settings.glow ? "Screen glow on." : "Screen glow off.",
-    lights: settings.lights === "night" ? "Night lights on." : "Day look.",
-    shake: settings.shake ? "Screen shake on." : "Screen shake off.",
-    flash: settings.flash ? "Flashing on." : "Flashing off.",
-  }[key]);
+  announce(SAID[key](settings));
 }
 
-$$(".rocker").forEach((btn) => btn.addEventListener("click", () => toggle(btn.dataset.setting)));
-$("#volume").addEventListener("click", () => toggle("sound"));
-$$(".glovebox input[type=checkbox]").forEach((box) => box.addEventListener("change", () => toggle(box.dataset.setting)));
-
-$("#look").addEventListener("click", (e) => {
-  const knob = e.currentTarget;
-  knob.classList.remove("is-wiggle");
-  void knob.offsetWidth;
-  knob.classList.add("is-wiggle");
-  sound.detent();
-  announce("The TV and Pocket looks are coming soon.");
-  flashReadout("TV and Pocket soon");
-});
-
 // ---------- Controls: buttons, keys, taps and gamepads all become the same actions ----------
-const onGameStation = () => signal(tuner.freq) === 1 && nearest(tuner.freq).station.id === "lane-runner";
-
 function press(action) {
-  if (!engineOn) return;
-  if (!onGameStation()) {
-    if (action === "start") { sound.clunk(); flashReadout("Game coming soon"); announce("This game is coming soon. Lane Runner is on 88.1."); }
+  if (!powered) return;
+  if (!games[screen.station]) {
+    if (action === "start") look?.notOnAir();
     return;
   }
   input.push(action);
 }
 
-$("#steer-left").addEventListener("click", () => press("left"));
-$("#steer-right").addEventListener("click", () => press("right"));
-startBtn.addEventListener("click", () => press("start"));
-
-// Tap the screen: left half steers left, right half steers right, and a tap starts a new game.
-$("#screen").addEventListener("pointerdown", (e) => {
-  const st = laneRunner.state;
-  if (st.mode !== "playing") return press("start");
-  const r = e.currentTarget.getBoundingClientRect();
-  press(e.clientX - r.left < r.width / 2 ? "left" : "right");
-});
-
-addEventListener("keydown", (e) => {
-  if (!engineOn || glovebox.open || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
-  if (e.target.closest?.("#dial, input, textarea, select")) return;
-  const onButton = e.target.closest?.("button, a");
-  if (e.key === "ArrowLeft") { e.preventDefault(); press("left"); }
-  else if (e.key === "ArrowRight") { e.preventDefault(); press("right"); }
-  else if (e.key === "Escape") press("pause");
-  else if (e.key === " " && !onButton) { e.preventDefault(); press("start"); }
-});
-
-// ---------- Glovebox: opening it pauses the game ----------
-const glovebox = $("#glovebox");
-$("#open-glovebox").addEventListener("click", () => {
-  laneRunner.pause();
-  $("#gb-odo").textContent = Math.floor(odometer).toLocaleString("en-GB");
-  $("#gb-trip-km").textContent = tripKm.toFixed(1);
-  sound.latch();
-  glovebox.showModal();
-});
-$("#close-glovebox").addEventListener("click", () => { sound.latch(); glovebox.close(); });
-glovebox.addEventListener("click", (e) => { if (e.target === glovebox) glovebox.close(); });
-$("#reset-trip").addEventListener("click", () => {
-  tripKm = 0;
-  trip.set(0);
-  $("#gb-trip-km").textContent = "0.0";
-  sound.clunk();
-  announce("Trip reset.");
-});
-
-// ---------- Messages ----------
-const status = $("#status");
-function announce(text) { status.textContent = ""; requestAnimationFrame(() => { status.textContent = text; }); }
-let flashTimer = 0;
-function flashReadout(text) {
-  const name = $("#readout-name");
-  clearTimeout(flashTimer);
-  name.textContent = text;
-  flashTimer = setTimeout(() => {
-    name.textContent = signal(tuner.freq) === 1 ? nearest(tuner.freq).station.name : "Static";
-  }, 2200);
+// Buttons marked data-action work in every look. A press counts once; holding keeps the
+// direction held, for Brick Burst's paddle.
+for (const btn of $$("[data-action]")) {
+  const action = btn.dataset.action;
+  const holds = action === "left" || action === "right";
+  btn.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    press(action);
+    if (holds) {
+      input.hold(action, true);
+      btn.setPointerCapture?.(e.pointerId);
+      const letGo = () => { input.hold(action, false); btn.removeEventListener("pointerup", letGo); btn.removeEventListener("pointercancel", letGo); };
+      btn.addEventListener("pointerup", letGo);
+      btn.addEventListener("pointercancel", letGo);
+    }
+  });
+  // Enter and Space on a focused button arrive as a click with no pointer: one press.
+  btn.addEventListener("click", (e) => { if (e.detail === 0) press(action); });
 }
 
-// ---------- Ignition ----------
-const ignition = $("#ignition");
+// Tap the screen: the left half moves left and the right half moves right (held for as long as
+// your finger is down), and a tap on a title or game-over card starts a game.
+$("#screen").addEventListener("pointerdown", (e) => {
+  const game = games[screen.station];
+  if (!game || game.state.mode !== "playing") return press("start");
+  const r = e.currentTarget.getBoundingClientRect();
+  const dir = e.clientX - r.left < r.width / 2 ? "left" : "right";
+  press(dir);
+  input.hold(dir, true);
+  const canvas = e.currentTarget;
+  canvas.setPointerCapture?.(e.pointerId);
+  const letGo = () => { input.hold(dir, false); canvas.removeEventListener("pointerup", letGo); canvas.removeEventListener("pointercancel", letGo); };
+  canvas.addEventListener("pointerup", letGo);
+  canvas.addEventListener("pointercancel", letGo);
+});
+
+const keysDown = new Set();
+addEventListener("keydown", (e) => {
+  if (!powered || glovebox.open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest?.("[role=slider], input, textarea, select")) return;
+  const dir = { ArrowLeft: "left", ArrowRight: "right" }[e.key];
+  if (dir) {
+    e.preventDefault();
+    if (!keysDown.has(e.key)) { keysDown.add(e.key); press(dir); input.hold(dir, true); }
+    return;
+  }
+  if (e.repeat) return;
+  const onButton = e.target.closest?.("button, a");
+  if (e.key === "Escape") press("pause");
+  else if (e.key === " " && !onButton) { e.preventDefault(); press("start"); }
+});
+addEventListener("keyup", (e) => {
+  const dir = { ArrowLeft: "left", ArrowRight: "right" }[e.key];
+  if (dir && keysDown.delete(e.key)) input.hold(dir, false);
+});
+// Leaving the window lets go of everything, so the paddle never slides off by itself.
+addEventListener("blur", () => { keysDown.clear(); input.release(); });
+
+// ---------- Settings panel: the glovebox in the car, the drawer under the TV ----------
+const glovebox = $("#glovebox");
+function pauseAll() { Object.values(games).forEach((g) => g.pause()); }
+for (const opener of $$("[data-open-panel]")) {
+  opener.addEventListener("click", () => {
+    pauseAll();
+    look.beforePanel?.();
+    sound.latch();
+    glovebox.showModal();
+  });
+}
+$("#close-glovebox").addEventListener("click", () => { sound.latch(); glovebox.close(); });
+glovebox.addEventListener("click", (e) => { if (e.target === glovebox) glovebox.close(); });
+$$(".glovebox input[type=checkbox]").forEach((box) => box.addEventListener("change", () => toggle(box.dataset.setting)));
+$$('.glovebox input[name="look"]').forEach((radio) => radio.addEventListener("change", () => {
+  if (radio.checked) { glovebox.close(); switchLook(radio.value); }
+}));
+
+// ---------- Looks ----------
+const ctx = {
+  $, $$, sound, screen, games, announce, toggle, press, reduceMotion, startLabel, nameOf,
+  get settings() { return settings; },
+  save(patch) { settings = store.set(patch); },
+  isShowing: (l) => l === look,
+  switchLook: (name) => switchLook(name),
+};
+const looks = { dash: createDashLook(ctx), tv: createTvLook(ctx) };
+
+/** Show one look: its body class, its panel wording, and the game screen moved into its set. */
+function show(name) {
+  look = looks[name];
+  body.classList.toggle("theme-dash", name === "dash");
+  body.classList.toggle("theme-tv", name === "tv");
+  body.dataset.look = name;
+  for (const [n, l] of Object.entries(looks)) l.root.hidden = n !== name;
+  for (const [n, l] of Object.entries(looks)) l.power.hidden = n !== name || powered;
+  for (const el of $$("[data-panel-for]")) el.hidden = el.dataset.panelFor !== name;
+  screen.moveTo(look.screenHost);
+  apply({ look: name });
+}
+
+function switchLook(name) {
+  if (!looks[name] || look === looks[name]) return;
+  pauseAll();
+  const carry = screen.station; // the game on screen comes with you to the new look
+  look.leave?.();
+  show(name);
+  look.follow?.(carry);
+  sound.clunk();
+  if (powered) look.enter();
+  announce(name === "tv" ? "Woodgrain TV. Turn the channel knob to pick a game." : "Car dashboard. Tune the radio to pick a game.");
+}
+
+// ---------- Switching on: the car's key, or the TV's pull knob ----------
 const main = $("#main");
 const foot = $(".site-foot");
 main.inert = true;
 foot.inert = true;
 
-$("#key").addEventListener("click", async (e) => {
-  if (engineOn) return;
-  const byKeyboard = e.detail === 0; // a click from Enter or Space has no click count
-  e.currentTarget.classList.add("is-turned");
-  await sound.unlock();
-  sound.setEnabled(settings.sound);
-  sound.ignition();
-  engineOn = true;
-  body.dataset.engine = "on";
-  ignition.classList.add("is-gone");
-  main.inert = false;
-  foot.inert = false;
-
-  // Bulb check and needle sweep, as a real car does on start-up.
-  Object.keys(lamps).forEach((k) => lamp(k, true));
-  if (!reduceMotion()) { speed.set(240); fuel.set(MAX_LIVES); heat.set(MAX_LEVEL); }
-  setTimeout(() => {
-    Object.keys(lamps).forEach((k) => lamp(k, false));
-    screen.power(true);
-    tuner.set(tuner.freq);
-    sound.setStatic(1 - signal(tuner.freq));
-    // Keyboard users carry on at the Start button; mouse and touch users keep their place.
-    if (byKeyboard) startBtn.focus({ preventScroll: true });
-    else $("#key").blur();
-  }, reduceMotion() ? 200 : 1300);
-});
+for (const btn of $$("[data-power-on]")) {
+  btn.addEventListener("click", async (e) => {
+    if (powered) return;
+    const byKeyboard = e.detail === 0; // a click from Enter or Space has no click count
+    btn.classList.add("is-turned");
+    await sound.unlock();
+    sound.setEnabled(settings.sound);
+    powered = true;
+    body.dataset.engine = "on";
+    look.power.classList.add("is-gone");
+    main.inert = false;
+    foot.inert = false;
+    look.powerOn({ byKeyboard });
+  });
+}
 
 // ---------- Install ----------
 setupInstall({ button: $("#install"), note: $("#install-note") });
 
 // ---------- Start-up ----------
-$("#key").focus({ preventScroll: true });
-apply({});
-tuner.set(settings.freq);
-tuner.render();
-fuel.set(MAX_LIVES, { instant: true });
+// Phones open on whichever look you used last; the pocket handheld will become their first look when it arrives.
+show(settings.look);
+looks.dash.init();
+looks.tv.init();
+$("[data-power-on]", look.power).focus({ preventScroll: true });

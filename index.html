@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Hi-Fi Arcade: retro games for any screen</title>
-  <meta name="description" content="Simple, retro arcade games inside a 70s car dashboard. Turn the key, tune the radio, pick a game. Free, in your browser, on any screen.">
+  <meta name="description" content="Simple, retro arcade games inside 70s hardware: a car dashboard or a woodgrain TV. Tune the radio or turn the channel knob to pick a game. Free, in your browser, on any screen.">
   <meta name="theme-color" content="#17110C">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -20,17 +20,20 @@
   <link rel="preload" href="assets/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/themes/dash.css">
+  <link rel="stylesheet" href="css/themes/tv.css">
   <link rel="stylesheet" href="css/dash.css">
+  <link rel="stylesheet" href="css/tv.css">
   <script type="module" src="js/main.js"></script>
 </head>
-<body class="theme-dash" data-lights="night" data-glow="on" data-engine="off">
-  <a class="skip" href="#main">Skip to the dashboard</a>
+<body class="theme-dash" data-look="dash" data-lights="night" data-glow="on" data-lamp="on" data-engine="off">
+  <a class="skip" href="#main">Skip to the games</a>
 
-  <main id="main" class="dash">
+  <main id="main" class="looks">
+  <div class="dash" id="dash">
     <header class="dash-head">
       <h1 class="badge">Hi-Fi Arcade</h1>
       <p class="readout"><span class="readout-freq" id="readout-freq">FM 88.1</span><span class="readout-rule" aria-hidden="true"></span><span class="readout-name" id="readout-name">Lane Runner</span></p>
-      <button class="glovebox-handle" id="open-glovebox" type="button" aria-haspopup="dialog">
+      <button class="glovebox-handle" id="open-glovebox" type="button" aria-haspopup="dialog" data-open-panel>
         <span class="handle-grip" aria-hidden="true"></span><span>Glovebox</span>
       </button>
     </header>
@@ -46,8 +49,7 @@
           <li class="lamp lamp-fuel" data-lamp="fuel"><span class="bulb" aria-hidden="true"></span>Low fuel</li>
         </ul>
 
-        <div class="bezel">
-          <canvas class="screen" id="screen" role="img" aria-label="Game screen"></canvas>
+        <div class="bezel" id="dash-bezel">
           <div class="screen-fx" aria-hidden="true"></div>
         </div>
 
@@ -64,15 +66,15 @@
     </section>
 
     <div class="steer" role="group" aria-label="Game controls">
-      <button class="steer-btn" id="steer-left" type="button" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button>
-      <button class="start-btn" id="start" type="button">Start</button>
-      <button class="steer-btn" id="steer-right" type="button" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
+      <button class="steer-btn" id="steer-left" type="button" aria-label="Left" data-action="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button>
+      <button class="start-btn" id="start" type="button" data-action="start">Start</button>
+      <button class="steer-btn" id="steer-right" type="button" aria-label="Right" data-action="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
     </div>
 
 
     <div class="fascia">
     <section class="radio" aria-label="Radio: each station is a game">
-      <button class="knob knob-volume" id="volume" type="button" aria-pressed="true">
+      <button class="knob knob-volume" id="volume" type="button" aria-pressed="true" data-volume>
         <span class="knob-cap" aria-hidden="true"><span class="knob-mark"></span></span>
         <span class="knob-label">Volume</span>
       </button>
@@ -107,7 +109,7 @@
       </div>
 
       <div class="look">
-        <button class="look-knob" id="look" type="button" aria-describedby="look-note"><span class="knob-mark" aria-hidden="true"></span><span class="visually-hidden">Look: Dash</span></button>
+        <button class="look-knob" id="look" type="button" aria-describedby="look-note"><span class="knob-mark" aria-hidden="true"></span><span class="visually-hidden">Look: Dash. Turn to switch to the woodgrain TV.</span></button>
         <ul class="look-stops" aria-hidden="true"><li class="is-on">Dash</li><li>TV</li><li>Pocket</li></ul>
         <span class="look-label" id="look-note">Look</span>
       </div>
@@ -119,14 +121,74 @@
       </div>
     </section>
     </div>
+  </div>
 
+  <div class="tv" id="tv" hidden>
+    <header class="tv-head">
+      <h1 class="tv-badge">Hi-Fi Arcade</h1>
+      <p class="tv-readout"><span id="tv-readout-ch">Channel 2</span><span class="tv-readout-rule" aria-hidden="true"></span><span class="tv-readout-name" id="tv-readout-name">Lane Runner</span></p>
+      <button class="tv-drawer" type="button" aria-haspopup="dialog" data-open-panel>Drawer</button>
+    </header>
+
+    <section class="tv-set" aria-label="Television">
+      <div class="tv-handle" aria-hidden="true"></div>
+      <div class="tv-cabinet">
+        <div class="tv-surround">
+          <div class="tv-crt" id="tv-crt"><div class="tv-crt-fx" aria-hidden="true"></div></div>
+        </div>
+
+        <div class="tv-panel">
+          <div class="tv-slot">
+            <p class="tv-cart" id="tv-cart">
+              <span class="tv-cart-stripes" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="tv-cart-name" id="tv-cart-name">Lane Runner</span>
+              <span class="tv-cart-no" id="tv-cart-no">Channel 2</span>
+            </p>
+          </div>
+
+          <div class="tv-knobs">
+            <div class="tv-knob-wrap">
+              <div id="tv-channel"></div>
+              <span class="tv-label" aria-hidden="true">Channel</span>
+            </div>
+            <button class="tv-volume" id="tv-volume" type="button" aria-pressed="true" data-volume>
+              <span class="tv-volume-cap" aria-hidden="true"><span class="tv-volume-mark"></span></span>
+              <span class="tv-label" aria-hidden="true">Volume</span>
+            </button>
+          </div>
+
+          <div class="tv-toggles" role="group" aria-label="Switches">
+            <button class="tv-toggle" type="button" data-setting="sound" aria-pressed="true"><span class="tv-toggle-slot" aria-hidden="true"><span class="tv-toggle-lever"></span></span><span class="tv-label">Sound</span></button>
+            <button class="tv-toggle" type="button" data-setting="glow" aria-pressed="true"><span class="tv-toggle-slot" aria-hidden="true"><span class="tv-toggle-lever"></span></span><span class="tv-label">Picture</span></button>
+            <button class="tv-toggle" type="button" data-setting="lamp" aria-pressed="true"><span class="tv-toggle-slot" aria-hidden="true"><span class="tv-toggle-lever"></span></span><span class="tv-label">Lamp</span></button>
+          </div>
+
+          <div class="tv-counters">
+            <div class="tv-counter"><span class="tv-label" aria-hidden="true">Score</span><div id="tv-score"></div></div>
+            <div class="tv-counter"><span class="tv-label" aria-hidden="true">Best</span><div id="tv-best"></div></div>
+          </div>
+
+          <div class="tv-controls" role="group" aria-label="Game controls">
+            <button class="tv-move" type="button" aria-label="Left" data-action="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button>
+            <button class="tv-start" id="tv-start" type="button" data-action="start">Start</button>
+            <button class="tv-move" type="button" aria-label="Right" data-action="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
+          </div>
+
+          <div class="tv-grille" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="tv-legs" aria-hidden="true"><span></span><span></span></div>
+    </section>
+  </div>
+
+    <canvas class="screen" id="screen" role="img" aria-label="Game screen"></canvas>
     <p class="status visually-hidden" id="status" role="status" aria-live="polite"></p>
   </main>
 
   <section class="ignition" id="ignition" aria-label="Start the car">
     <div class="ignition-inner">
       <p class="ignition-badge" aria-hidden="true">Hi-Fi Arcade</p>
-      <button class="key" id="key" type="button">
+      <button class="key" id="key" type="button" data-power-on>
         <span class="key-barrel" aria-hidden="true">
           <span class="key-marks"><span>Off</span><span>Acc</span><span>On</span><span>Start</span></span>
           <span class="key-blade"></span>
@@ -137,18 +199,31 @@
     </div>
   </section>
 
+  <section class="tv-power" id="tv-power" aria-label="Switch on the TV" hidden>
+    <div class="tv-power-inner">
+      <p class="tv-power-badge" aria-hidden="true">Hi-Fi Arcade</p>
+      <div class="tv-power-glass" aria-hidden="true"><span class="tv-power-dot"></span></div>
+      <button class="tv-pull" type="button" data-power-on>
+        <span class="tv-pull-knob" aria-hidden="true"><span class="tv-pull-shaft"></span><span class="tv-pull-cap"></span></span>
+        <span class="tv-pull-label">Pull to switch on</span>
+      </button>
+      <p class="tv-power-note">Sound comes on with the set. Turn it off any time with the Sound switch.</p>
+    </div>
+  </section>
+
   <dialog class="glovebox" id="glovebox" aria-labelledby="glovebox-title">
     <div class="glovebox-lid" aria-hidden="true"><span class="handle-grip"></span></div>
     <div class="glovebox-inner">
-      <h2 id="glovebox-title">Glovebox</h2>
+      <h2 id="glovebox-title"><span data-panel-for="dash">Glovebox</span><span data-panel-for="tv" hidden>Drawer</span></h2>
 
       <section class="gb-section" aria-labelledby="gb-settings">
         <h3 id="gb-settings">Settings</h3>
         <label class="gb-toggle"><input type="checkbox" data-setting="sound"> Sound</label>
         <label class="gb-toggle"><input type="checkbox" data-setting="glow"> Screen glow and scanlines</label>
-        <label class="gb-toggle"><input type="checkbox" data-setting="lights"> Night lights (off for the day look)</label>
-        <label class="gb-toggle"><input type="checkbox" data-setting="shake"> Screen shake and vibration on a crash</label>
-        <label class="gb-toggle"><input type="checkbox" data-setting="flash"> Flashing (blinking text and the car after a crash)</label>
+        <label class="gb-toggle" data-panel-for="dash"><input type="checkbox" data-setting="lights"> Night lights (off for the day look)</label>
+        <label class="gb-toggle" data-panel-for="tv" hidden><input type="checkbox" data-setting="lamp"> The den lamp (off for a darker room)</label>
+        <label class="gb-toggle"><input type="checkbox" data-setting="shake"> Screen shake and vibration on a crash or a lost ball</label>
+        <label class="gb-toggle"><input type="checkbox" data-setting="flash"> Flashing (blinking text, the car after a crash, and bricks as they break)</label>
       </section>
 
       <section class="gb-section" aria-labelledby="gb-install">
@@ -162,12 +237,12 @@
         <fieldset class="gb-looks">
           <legend class="visually-hidden">Choose a look</legend>
           <label><input type="radio" name="look" value="dash" checked> Car dashboard</label>
-          <label class="is-soon"><input type="radio" name="look" value="tv" disabled> Woodgrain TV <em>coming soon</em></label>
+          <label><input type="radio" name="look" value="tv"> Woodgrain TV</label>
           <label class="is-soon"><input type="radio" name="look" value="pocket" disabled> Pocket handheld <em>coming soon</em></label>
         </fieldset>
       </section>
 
-      <section class="gb-section" aria-labelledby="gb-trip">
+      <section class="gb-section" aria-labelledby="gb-trip" data-panel-for="dash">
         <h3 id="gb-trip">Trip</h3>
         <p>Odometer: <span id="gb-odo">0</span> km. Trip: <span id="gb-trip-km">0</span> km.</p>
         <button class="gb-button" id="reset-trip" type="button">Reset the trip</button>
@@ -176,20 +251,20 @@
       <section class="gb-section" aria-labelledby="gb-controls">
         <h3 id="gb-controls">Controls</h3>
         <ul>
-          <li>Start, pause and carry on: the Start button, the space bar, or a gamepad's A or Start. Escape also pauses.</li>
-          <li>Steer: the left and right arrow keys, the steering buttons, tapping either side of the screen, or a gamepad.</li>
-          <li>Pick a game: press a preset button, or drag the dial. Focus the dial and use the arrow keys to tune.</li>
-          <li>The Tune knob seeks to the next station. Some stations aren't on a preset.</li>
-          <li>Opening the glovebox, switching tabs or tuning away pauses the game.</li>
+          <li>Start, pause and carry on: the Start button, the space bar, or a gamepad's A or Start. Escape also pauses. In Brick Burst, Start also launches the ball.</li>
+          <li>Move: the left and right arrow keys, the arrow buttons, a gamepad, or touching either side of the screen. In Brick Burst, hold to keep the paddle moving.</li>
+          <li data-panel-for="dash">Pick a game: press a preset button, or drag the dial. Focus the dial and use the arrow keys to tune. The Tune knob seeks to the next station, and some stations aren't on a preset.</li>
+          <li data-panel-for="tv" hidden>Pick a game: tap the channel knob to click round to the next game, or drag it. Focus it and use the arrow keys to change channel. One channel hides a secret.</li>
+          <li>Opening this panel, switching tabs or changing the game pauses it.</li>
         </ul>
       </section>
 
       <section class="gb-section" aria-labelledby="gb-credits">
         <h3 id="gb-credits">Credits</h3>
-        <p>Made by <a href="https://shazmoghaddam.github.io/">Shaz Moghaddam</a> in London. Code on <a href="https://github.com/ShazMoghaddam/hifi-arcade">GitHub</a>. Fonts: Michroma, Oswald, VT323 and Space Mono (SIL OFL), Yellowtail (Apache 2.0).</p>
+        <p>Made by <a href="https://shazmoghaddam.github.io/">Shaz Moghaddam</a> in London. Code on <a href="https://github.com/ShazMoghaddam/hifi-arcade">GitHub</a>. Fonts: Michroma, Oswald, Jost, Bebas Neue, VT323 and Space Mono (SIL OFL), Yellowtail (Apache 2.0). The split-flap counters come from Shaz's <a href="https://github.com/ShazMoghaddam/split-flap-world-clock">split-flap world clock</a>.</p>
       </section>
 
-      <button class="gb-close" id="close-glovebox" type="button">Close the glovebox</button>
+      <button class="gb-close" id="close-glovebox" type="button">Close</button>
     </div>
   </dialog>
 

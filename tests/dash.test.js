@@ -88,3 +88,16 @@ test("the dash keeps working when storage is blocked", () => {
   const store = createStore(blocked);
   assert.equal(store.set({ sound: false }).sound, false);
 });
+
+test("each game keeps its own best, and an old single best carries over to Lane Runner", () => {
+  assert.deepEqual(clean({ best: 4820 }).best, { "lane-runner": 4820 });
+  assert.deepEqual(clean({ best: { "lane-runner": 10, "brick-burst": 990, pong: 5, chopper: -1 } }).best, { "lane-runner": 10, "brick-burst": 990 });
+});
+
+test("the TV look, the den lamp and the channel are saved, and odd values are ignored", () => {
+  assert.equal(clean({ look: "tv" }).look, "tv");
+  assert.equal(clean({ lamp: false }).lamp, false);
+  assert.equal(clean({ channel: 9 }).channel, 9);
+  assert.equal(clean({ channel: 14 }).channel, DEFAULTS.channel);
+  assert.equal(clean({ channel: 4.5 }).channel, DEFAULTS.channel);
+});

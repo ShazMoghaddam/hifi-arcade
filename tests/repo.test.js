@@ -28,13 +28,13 @@ test("the page loads nothing from other sites and has no inline scripts or style
   for (const url of loads) assert.ok(!/^(https?:)?\/\//.test(url), `outside resource: ${url}`);
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), "inline script found");
   assert.ok(!/\sstyle="/.test(html), "inline style found");
-  for (const css of ["css/base.css", "css/themes/dash.css", "css/dash.css"]) {
+  for (const css of ["css/base.css", "css/themes/dash.css", "css/dash.css", "css/themes/tv.css", "css/tv.css"]) {
     assert.ok(!/url\(["']?(https?:)?\/\//.test(read(css)), `outside url() in ${css}`);
   }
 });
 
 test("no emojis and no em dashes in the page or the docs", () => {
-  for (const file of ["index.html", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "js/main.js", "js/audio.js", "js/storage.js", "js/dash/screen.js", "js/dash/tuner.js", "js/dash/gauge.js", "js/dash/tape.js", "js/dash/stations.js", "js/dash/dial-math.js", "js/engine/draw.js", "js/engine/input.js", "js/games/lane-runner.js", "js/install.js", "sw.js"]) {
+  for (const file of ["index.html", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "js/main.js", "js/audio.js", "js/storage.js", "js/engine/screen.js", "js/looks/dash.js", "js/looks/tv.js", "js/tv/channels.js", "js/tv/knob.js", "js/tv/flap.js", "js/games/brick-burst.js", "css/tv.css", "css/themes/tv.css", "js/dash/tuner.js", "js/dash/gauge.js", "js/dash/tape.js", "js/dash/stations.js", "js/dash/dial-math.js", "js/engine/draw.js", "js/engine/input.js", "js/games/lane-runner.js", "js/install.js", "sw.js"]) {
     const text = read(file);
     assert.ok(!text.includes("\u2014"), `em dash in ${file}`);
     assert.ok(!/\p{Extended_Pictographic}/u.test(text.replace(/[\u00a9\u00ae]/g, "")), `emoji in ${file}`);
@@ -67,6 +67,27 @@ test("the car dashboard's text colours pass WCAG AA (4.5:1), at night and by day
     ["gauge-red-num", "gauge-face-1"], ["fascia-ink", "walnut-light"], ["fascia-muted", "walnut-light"], ["fascia-ink", "walnut-dark"], ["dial-ink", "dial-bg"], ["alloy-ink", "alloy-1"], ["alloy-ink", "alloy-2"],
   ];
   for (const [name, v] of [["night", night], ["day", day]]) {
+    for (const [fg, bg] of pairs) {
+      const ratio = contrast(v[fg], v[bg]);
+      assert.ok(ratio >= 4.5, `${name}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
+    }
+  }
+});
+
+test("the TV's text colours pass WCAG AA (4.5:1), with the den lamp on and off", () => {
+  const css = read("css/themes/tv.css");
+  const lit = themeVars(css, ".theme-tv {");
+  const dark = { ...lit, ...themeVars(css, '.theme-tv[data-lamp="off"]') };
+  // The walnut's lightest and darkest tones, which the cream lettering on the set sits on
+  const walnut = { "walnut-light": "#6B4426", "walnut-dark": "#3D2412" };
+  const pairs = [
+    ["room-ink", "wall"], ["room-ink", "wall-2"], ["room-muted", "wall-2"], ["room-accent", "wall-2"],
+    ["muted", "wall-2"], ["link", "wall-2"], ["brand-ink", "wall-2"],
+    ["panel-ink", "walnut-light"], ["panel-ink", "walnut-dark"],
+    ["knob-ink", "avocado-3"], ["cream-ink", "avocado-3"], ["gold-lit", "avocado-3"],
+    ["alloy-ink", "alloy-1"], ["alloy-ink", "alloy-2"], ["flap-ink", "glass"],
+  ];
+  for (const [name, v] of [["lamp on", { ...lit, ...walnut }], ["lamp off", { ...dark, ...walnut }]]) {
     for (const [fg, bg] of pairs) {
       const ratio = contrast(v[fg], v[bg]);
       assert.ok(ratio >= 4.5, `${name}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1`);

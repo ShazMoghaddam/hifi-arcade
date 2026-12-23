@@ -11,13 +11,18 @@ export const DEFAULTS = Object.freeze({
   flash: true,
   lights: "night",
   look: "dash",
+  lamp: true,
   freq: 88.1,
+  channel: 2,
   odometer: 0,
-  best: 0,
+  best: Object.freeze({}),
 });
 
+export const GAME_IDS = Object.freeze(["lane-runner", "brick-burst", "moon-hop", "chopper"]);
+export const CHANNELS = Object.freeze({ min: 2, max: 13 });
+
 const LIGHTS = new Set(["night", "day"]);
-const LOOKS = new Set(["dash"]);
+const LOOKS = new Set(["dash", "tv"]);
 
 /** Keep only known keys with sensible values, so an old or edited save can't break the dash. */
 export function clean(raw) {
@@ -31,7 +36,16 @@ export function clean(raw) {
   if (LOOKS.has(raw.look)) out.look = raw.look;
   if (Number.isFinite(raw.freq) && raw.freq >= 88 && raw.freq <= 108) out.freq = Math.round(raw.freq * 10) / 10;
   if (Number.isFinite(raw.odometer) && raw.odometer >= 0) out.odometer = raw.odometer;
-  if (Number.isFinite(raw.best) && raw.best >= 0) out.best = Math.floor(raw.best);
+  if (typeof raw.lamp === "boolean") out.lamp = raw.lamp;
+  if (Number.isInteger(raw.channel) && raw.channel >= CHANNELS.min && raw.channel <= CHANNELS.max) out.channel = raw.channel;
+  // A best score for each game. Saves from v0.2.0 and earlier kept one number, which was
+  // always Lane Runner's, so it carries over there.
+  const best = {};
+  if (Number.isFinite(raw.best) && raw.best >= 0) best["lane-runner"] = Math.floor(raw.best);
+  else if (raw.best && typeof raw.best === "object") {
+    for (const id of GAME_IDS) if (Number.isFinite(raw.best[id]) && raw.best[id] >= 0) best[id] = Math.floor(raw.best[id]);
+  }
+  out.best = best;
   return out;
 }
 
