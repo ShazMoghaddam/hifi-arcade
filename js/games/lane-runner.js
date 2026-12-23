@@ -100,16 +100,19 @@ export function createLaneRunner({ rng = Math.random, best = 0, events = {} } = 
   function update(dt, actions = new Set()) {
     s.clock += dt;
 
+    // "fire" (the handheld's A button) starts and resumes, but never pauses.
+    const go = actions.has("start") || actions.has("fire");
     if (s.mode === "ready") {
       s.scroll += pxPerSecond(70) * dt;
-      if (actions.has("start")) start();
+      if (go) start();
       return;
     }
     if (s.mode === "over") {
       s.overFor += dt;
-      if (s.overFor > 0.8 && actions.has("start")) start();
+      if (s.overFor > 0.8 && go) start();
       return;
     }
+    if (s.mode === "paused" && actions.has("fire")) { s.mode = "playing"; emit("resume"); return; }
     if (actions.has("pause") || (s.mode === "playing" && actions.has("start"))) {
       s.mode = s.mode === "paused" ? "playing" : "paused";
       emit(s.mode === "paused" ? "pause" : "resume");

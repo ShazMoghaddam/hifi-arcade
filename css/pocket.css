@@ -1,0 +1,305 @@
+/* Sunset stripe. A cream pocket handheld from about 1979: on desktops and tablets it lies
+   landscape, with the D-pad on the left and A and B on the right, like the wide handhelds of
+   the time; on phones it stands upright, with the controls at thumb height.
+
+   SPACING: the same 8-point scale as the other looks (--sp-1 to --sp-7), used by the same rules.
+
+   CORNERS: the case, the bezel and the glass curve in parallel. The bezel's bottom-left corner
+   is cut deep, a signature of the handhelds of the era.
+
+   MATERIALS: cream moulded plastic with a soft top light, a brown bezel printed with the display's
+   name, rubber buttons, and three stripes along the bottom.
+
+   THE LCD: games draw in amber on dark, like every look. Here the picture is turned to greys,
+   inverted and multiplied onto the pale glass, so bright marks become dark ink and the dark
+   background becomes the glass. */
+
+.theme-pocket {
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  --page-x: clamp(var(--sp-4), 3.3vw, var(--sp-7));
+  --glass-w: min(560px, 44vw);
+  --dpad: 156px;
+  --ab: 72px;
+}
+
+body.theme-pocket {
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 200, 140, 0.10), transparent 70%),
+    repeating-linear-gradient(90deg, var(--cord-1) 0 6px, var(--cord-2) 6px 8px);
+  color: var(--room-ink);
+  font-family: var(--drum);
+}
+
+.pocket {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-6);
+  width: min(100%, 1440px); margin: 0 auto;
+  padding: var(--sp-5) var(--page-x) var(--sp-7);
+}
+.pocket-label { font-family: var(--drum); font-weight: 500; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--stamp); }
+
+/* ---------- Header ---------- */
+.pocket-head { align-self: stretch; display: flex; align-items: center; gap: var(--sp-4) var(--sp-5); flex-wrap: wrap; }
+.pocket-badge { margin: 0; font-family: var(--script); font-weight: 400; font-size: clamp(34px, 4vw, 46px); line-height: 1; padding-bottom: var(--sp-1); color: var(--brand-ink); }
+.pocket-readout { margin: 0 0 0 auto; display: flex; align-items: center; gap: var(--sp-3); font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--room-muted); }
+.pocket-readout-name { color: var(--room-accent); }
+.pocket-readout-rule { width: 40px; height: 2px; background: currentColor; opacity: 0.5; }
+.pocket-hatch {
+  min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; cursor: pointer;
+  background: linear-gradient(180deg, var(--case), #CBBE9E); box-shadow: 0 3px 0 #8A7A5A; color: var(--bezel);
+  font-family: var(--drum); font-weight: 500; font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+}
+.pocket-hatch:active { transform: translateY(2px); box-shadow: 0 1px 0 #8A7A5A; }
+
+/* ---------- The case ---------- */
+.pocket-device {
+  position: relative; overflow: hidden;
+  width: min(100%, 1180px);
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
+  grid-template-areas: "slide brand vol" "dpad bezel ab" "dpad pills ab";
+  grid-template-rows: 64px auto auto;
+  align-items: center;
+  padding: 0 var(--sp-7) 104px;
+  border-radius: 56px 56px 72px 72px;
+  background: linear-gradient(180deg, var(--case-hi) 0%, var(--case) 40%, var(--case-lo) 100%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.7), inset 0 -6px 12px rgba(120, 90, 50, 0.25), 0 30px 50px rgba(20, 10, 4, 0.55);
+}
+
+/* Power slide (shows the power state; the switching-on screen has the working one) and its LED */
+.pocket-slide { grid-area: slide; justify-self: start; display: flex; align-items: center; gap: var(--sp-3); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--stamp); }
+.pocket-slide-track { position: relative; width: 64px; height: 22px; border-radius: 11px; background: var(--rubber); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6); }
+.pocket-slide-knob { position: absolute; left: 3px; top: 3px; width: 28px; height: 16px; border-radius: 8px; background: linear-gradient(180deg, var(--stripe-1), #B4561C); transition: left 0.2s ease; }
+[data-engine="on"] .pocket-slide-knob { left: 33px; }
+.pocket-led { width: 10px; height: 10px; border-radius: 50%; background: #5A2A20; }
+[data-engine="on"] .pocket-led { background: #FF3B2F; box-shadow: 0 0 8px #FF3B2F; }
+
+.pocket-brand { grid-area: brand; margin: 0; display: flex; align-items: baseline; justify-content: center; gap: 14px; }
+.pocket-brand-script { font-family: var(--script); font-size: 34px; line-height: 1; color: var(--brand); padding-bottom: var(--sp-1); }
+.pocket-brand-word { font-size: 12px; letter-spacing: 6px; text-transform: uppercase; color: var(--stamp); }
+
+/* The volume wheel: mutes and unmutes */
+.pocket-vol { grid-area: vol; justify-self: end; display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-1); border: 0; background: none; cursor: pointer; }
+.pocket-vol-wheel { width: 46px; height: 18px; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--rubber) 0 3px, #5A4430 3px 6px); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.5); transition: background-position 0.3s ease; }
+.pocket-vol[aria-pressed="false"] .pocket-vol-wheel { background-position: 9px 0; opacity: 0.6; }
+
+/* ---------- The D-pad: a dark cross in a moulded well ---------- */
+.pocket-dpad-area { grid-area: dpad; display: grid; place-items: center; }
+.pocket-dpad {
+  position: relative; width: var(--dpad); height: var(--dpad); border-radius: 50%;
+  background: radial-gradient(circle, var(--case-well) 0 60%, #CDBF9F 61%);
+  box-shadow: inset 0 3px 6px rgba(90, 60, 30, 0.3);
+}
+.pocket-dpad > button, .pocket-dpad-down {
+  position: absolute; border: 0; padding: 0; cursor: pointer;
+  background: linear-gradient(180deg, var(--rubber-hi), var(--rubber-lo)); box-shadow: 0 4px 0 #1A120C;
+  display: grid; place-items: center; touch-action: none;
+}
+.pocket-dpad-up, .pocket-dpad-down { left: 32%; width: 36%; height: 38%; }
+.pocket-dpad-up { top: 9%; border-radius: 10px 10px 0 0; }
+.pocket-dpad-down { bottom: 9%; border-radius: 0 0 10px 10px; cursor: default; }
+.pocket-dpad-left, .pocket-dpad-right { top: 32%; width: 38%; height: 36%; }
+.pocket-dpad-left { left: 9%; border-radius: 10px 0 0 10px; }
+.pocket-dpad-right { right: 9%; border-radius: 0 10px 10px 0; }
+.pocket-dpad-hub { position: absolute; left: 32%; top: 32%; width: 36%; height: 36%; background: var(--rubber-lo); pointer-events: none; }
+.pocket-dpad-hub::after { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: radial-gradient(circle at 50% 40%, var(--rubber-lo), var(--rubber-hi)); }
+/* Embossed arrows */
+.pocket-dpad span > span, .pocket-dpad button > span { width: 0; height: 0; border: 7px solid transparent; }
+.pocket-dpad .pocket-dpad-up > span { border-bottom: 9px solid #7A6650; border-top: 0; }
+.pocket-dpad .pocket-dpad-down > span { border-top: 9px solid #7A6650; border-bottom: 0; }
+.pocket-dpad .pocket-dpad-left > span { border-right: 9px solid #7A6650; border-left: 0; }
+.pocket-dpad .pocket-dpad-right > span { border-left: 9px solid #7A6650; border-right: 0; }
+.pocket-dpad > button:active { box-shadow: 0 1px 0 #1A120C; transform: translateY(3px); }
+
+/* ---------- The screen: a brown bezel, printed, around the LCD glass ---------- */
+.pocket-bezel {
+  grid-area: bezel; justify-self: center;
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  width: calc(var(--glass-w) + 56px);
+  padding: 20px 28px 16px; border-radius: 22px 22px 22px 56px;
+  background: linear-gradient(180deg, #43311F, var(--bezel));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+.pocket-bezel-title { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--bezel-ink); white-space: nowrap; }
+.pocket-bezel-title span { flex: 1; height: 2px; background: var(--stripe-1); }
+.pocket-bezel-title span:last-child { background: var(--stripe-2); }
+
+.pocket-glass {
+  padding: 6px 8px 8px; border-radius: 6px;
+  background: linear-gradient(160deg, var(--lcd-hi) 0%, var(--lcd) 55%, var(--lcd-lo) 100%);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+/* The score strip, in LCD digits, across the top of the glass */
+.pocket-strip { display: flex; align-items: flex-end; justify-content: space-between; padding: 2px 2px 6px; }
+.pocket-strip-best { display: flex; align-items: flex-end; gap: var(--sp-2); }
+.pocket-strip-label { font-family: var(--lcd); font-size: 16px; line-height: 1; color: var(--lcd-ink); }
+#pocket-score { --dh: 26px; }
+#pocket-best { --dh: 16px; }
+
+.lcd-digits { display: flex; gap: calc(var(--dh) * 0.22); filter: drop-shadow(1.2px 1.6px 0 var(--lcd-shadow)); }
+.lcd-digit { position: relative; width: calc(var(--dh) * 0.55); height: var(--dh); }
+.lcd-seg { position: absolute; background: var(--lcd-ghost); border-radius: 1px; }
+.lcd-seg.is-on { background: var(--lcd-ink); }
+.lcd-seg-a, .lcd-seg-g, .lcd-seg-d { left: 12%; width: 76%; height: 11%; }
+.lcd-seg-a { top: 0; }
+.lcd-seg-g { top: 44.5%; }
+.lcd-seg-d { bottom: 0; }
+.lcd-seg-f, .lcd-seg-b, .lcd-seg-e, .lcd-seg-c { width: 18%; height: 40%; }
+.lcd-seg-f, .lcd-seg-e { left: 0; }
+.lcd-seg-b, .lcd-seg-c { right: 0; }
+.lcd-seg-f, .lcd-seg-b { top: 7%; }
+.lcd-seg-e, .lcd-seg-c { bottom: 7%; }
+
+/* The game picture, turned into LCD ink */
+.pocket-lcd { position: relative; isolation: isolate; border-radius: 2px; overflow: hidden; }
+.theme-pocket .pocket-lcd .screen {
+  display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 0; box-shadow: none;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  filter: grayscale(1) invert(1) contrast(1.35) brightness(1.08);
+}
+.pocket-lcd::after { content: ""; position: absolute; inset: 0; background: var(--lcd); mix-blend-mode: multiply; pointer-events: none; }
+.pocket-lcd-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* Glow on: the glass catches the light */
+[data-glow="on"] .pocket-lcd-fx { background: radial-gradient(ellipse 80% 60% at 30% 20%, rgba(255, 255, 255, 0.22), transparent 60%), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.03) 0 1px, transparent 1px 3px); }
+/* Switching on: the liquid crystal darkens in, as LCDs did */
+.pocket-lcd.is-waking .screen { animation: lcd-wake 0.9s ease-out; }
+@keyframes lcd-wake { 0% { opacity: 0; } 40% { opacity: 0.3; } 100% { opacity: 1; } }
+
+/* The games, printed under the glass, with an LCD marker over the one that's on */
+.pocket-games { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); text-align: center; }
+.pocket-game { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--bezel-ink); }
+.pocket-game.is-on { color: var(--bezel-accent); }
+.pocket-mark { width: 0; height: 0; border: 7px solid transparent; border-top: 9px solid rgba(185, 194, 162, 0.14); border-bottom: 0; }
+.pocket-game.is-on .pocket-mark { border-top-color: var(--lcd); }
+
+/* ---------- A and B, in a tilted well ---------- */
+.pocket-ab {
+  grid-area: ab; justify-self: center; position: relative;
+  width: calc(var(--ab) * 2.6); height: calc(var(--ab) * 2.05);
+  border-radius: calc(var(--ab) * 1.05);
+  background: var(--case-well); box-shadow: inset 0 3px 6px rgba(90, 60, 30, 0.3);
+  transform: rotate(-22deg);
+}
+.pocket-btn { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }
+.pocket-btn .pocket-label { transform: rotate(22deg); font-size: 14px; letter-spacing: 0; }
+.pocket-b { left: calc(var(--ab) * 0.2); top: calc(var(--ab) * 0.5); }
+.pocket-a { right: calc(var(--ab) * 0.2); top: calc(var(--ab) * 0.17); }
+.pocket-btn-cap { width: var(--ab); height: var(--ab); border-radius: 50%; }
+.pocket-b .pocket-btn-cap { background: radial-gradient(circle at 40% 35%, var(--bezel-accent), #C8901C); box-shadow: 0 5px 0 #8A6A14; }
+.pocket-a .pocket-btn-cap { background: radial-gradient(circle at 40% 35%, #F08A44, #C2561C); box-shadow: 0 5px 0 #8A3A10; }
+.pocket-btn:active .pocket-btn-cap { transform: translateY(4px); box-shadow: 0 1px 0 #5A3A1E; }
+.pocket-btn:focus-visible { outline: none; }
+.pocket-btn:focus-visible .pocket-btn-cap { outline: 3px solid var(--bezel); outline-offset: 3px; }
+
+/* GAME and START: slanted rubber pills */
+.pocket-pills { grid-area: pills; justify-self: center; display: flex; gap: var(--sp-6); padding-top: var(--sp-3); }
+.pocket-pill { display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 74px; min-height: 44px; padding: var(--sp-1) 0 0; border: 0; background: none; cursor: pointer; }
+.pocket-pill-cap { width: 74px; height: 22px; border-radius: 11px; background: linear-gradient(180deg, #7A6650, var(--rubber-hi)); box-shadow: 0 3px 0 var(--rubber-lo); transform: rotate(-22deg); }
+.pocket-pill:active .pocket-pill-cap { transform: rotate(-22deg) translateY(2px); box-shadow: 0 1px 0 var(--rubber-lo); }
+
+/* Speaker slots and the three stripes */
+.pocket-grille { position: absolute; right: 70px; bottom: 74px; display: flex; gap: 9px; transform: rotate(-22deg); pointer-events: none; }
+.pocket-grille span { width: 8px; height: 56px; border-radius: 4px; background: var(--bezel); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7); }
+.pocket-stripes { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
+.pocket-stripes span { height: 10px; background: var(--stripe-1); }
+.pocket-stripes span:nth-child(2) { background: var(--stripe-2); }
+.pocket-stripes span:nth-child(3) { background: var(--stripe-3); }
+
+.theme-pocket .site-foot { border-top-color: #6B4A30; }
+
+/* ---------- Switching on: slide the power switch ---------- */
+.pocket-power {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--sp-5);
+  background: radial-gradient(ellipse at 50% 45%, #4A2E1C, #1E120A 80%);
+  transition: opacity 0.5s ease 0.6s, visibility 0s linear 1.1s;
+  font-family: var(--drum);
+}
+.pocket-power.is-gone { opacity: 0; visibility: hidden; }
+.pocket-power-inner { display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); text-align: center; max-width: 420px; }
+.pocket-power-badge { margin: 0; font-family: var(--script); font-size: clamp(44px, 9vw, 72px); line-height: 1; padding-bottom: var(--sp-3); color: var(--bezel-accent); }
+/* A blank LCD, with nothing on it yet */
+.pocket-power-glass {
+  width: 220px; aspect-ratio: 16 / 10; border-radius: 6px;
+  background: linear-gradient(160deg, var(--lcd-hi), var(--lcd-lo));
+  box-shadow: 0 0 0 14px var(--bezel), 0 0 0 20px var(--case), 0 16px 30px rgba(0, 0, 0, 0.6);
+  margin-block: var(--sp-4);
+}
+.pocket-power-slide { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); min-height: 44px; padding: var(--sp-2); border: 0; background: none; cursor: pointer; color: var(--bezel-accent); }
+.pocket-power-track {
+  position: relative; display: flex; justify-content: space-between; align-items: center;
+  width: 140px; height: 44px; padding: 0 var(--sp-4); border-radius: 22px;
+  background: var(--rubber); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 0 0 3px var(--case);
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--bezel-ink);
+}
+.pocket-power-knob {
+  position: absolute; left: 4px; top: 4px; width: 64px; height: 36px; border-radius: 18px;
+  background: linear-gradient(180deg, var(--stripe-1), #B4561C); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  transition: left 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.pocket-power-slide:hover .pocket-power-knob, .pocket-power-slide:focus-visible .pocket-power-knob { left: 12px; }
+.pocket-power-slide.is-turned .pocket-power-knob { left: 72px; }
+.pocket-power-label { font-size: 13px; letter-spacing: 4px; text-transform: uppercase; }
+.pocket-power-note { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.6; color: var(--room-muted); }
+.pocket-power-slide:focus-visible { outline-color: var(--bezel-accent); }
+
+/* ---------- The battery hatch: the same settings, behind a snap-open hatch of cream plastic ---------- */
+.theme-pocket .glovebox { background: var(--case); color: #2A1A0E; font-family: var(--mono); box-shadow: 0 0 0 3px var(--bezel), 0 30px 60px rgba(20, 10, 4, 0.6); }
+.theme-pocket .glovebox-lid {
+  background: repeating-linear-gradient(90deg, var(--case-lo) 0 10px, var(--case-well) 10px 12px);
+  border-bottom: 3px solid var(--stripe-1);
+}
+.theme-pocket .glovebox-lid .handle-grip { background: var(--case-well); box-shadow: inset 0 2px 3px rgba(90, 60, 30, 0.5); }
+.theme-pocket .glovebox-inner { background: var(--case); }
+.theme-pocket .glovebox h2 { color: var(--brand); }
+.theme-pocket .glovebox h3 { font-family: var(--drum); font-weight: 500; color: var(--stamp); }
+.theme-pocket .gb-section { border-top: 2px solid #D6C49C; }
+.theme-pocket .glovebox a { color: #6E2A08; }
+.theme-pocket .glovebox :focus-visible { outline-color: #2A1A0E; }
+.theme-pocket .gb-toggle input, .theme-pocket .gb-looks input { accent-color: var(--stripe-1); }
+.theme-pocket .gb-looks .is-soon { color: #6E5A3A; }
+.theme-pocket .gb-button, .theme-pocket .gb-close { font-family: var(--drum); font-weight: 500; }
+.theme-pocket .gb-close { background: linear-gradient(180deg, #F08A44, var(--stripe-1)); color: #2A1A0E; box-shadow: 0 3px 0 #8A3A10; }
+
+/* ---------- Tablets and small laptops ---------- */
+@media (max-width: 1100px) {
+  .theme-pocket { --glass-w: min(440px, 46vw); --dpad: 140px; --ab: 62px; }
+  .pocket-device { grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr); padding-inline: var(--sp-6); }
+  .pocket-games { gap: var(--sp-1); }
+  .pocket-game { font-size: 10px; letter-spacing: 1px; }
+}
+
+/* ---------- Phones: the handheld stands upright ---------- */
+@media (max-width: 700px) {
+  .theme-pocket { --glass-w: auto; --dpad: 140px; --ab: 58px; }
+  .pocket { gap: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-6); }
+  .pocket-readout { display: none; }
+  .pocket-hatch { margin-left: auto; }
+  .pocket-device {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "slide vol" "bezel bezel" "brand brand" "dpad ab" "pills pills";
+    grid-template-rows: 52px auto auto auto auto;
+    row-gap: var(--sp-3);
+    padding: 0 var(--sp-4) 120px;
+    border-radius: 22px 22px 64px 22px;
+  }
+  .pocket-bezel { width: 100%; padding: var(--sp-3) 10px; border-radius: 14px 14px 40px 14px; }
+  .pocket-bezel-title { font-size: 9px; letter-spacing: 2px; }
+  #pocket-score { --dh: 20px; }
+  #pocket-best { --dh: 13px; }
+  .pocket-brand { justify-content: flex-start; padding-left: var(--sp-1); }
+  .pocket-brand-script { font-size: 28px; }
+  .pocket-brand-word { font-size: 11px; letter-spacing: 5px; }
+  .pocket-games { gap: 0; }
+  .pocket-game { font-size: 10px; letter-spacing: 0.5px; }
+  .pocket-pills { padding-top: var(--sp-2); }
+  .pocket-grille { right: 34px; bottom: 70px; }
+  .pocket-grille span { width: 7px; height: 46px; }
+  .pocket-stripes { bottom: 22px; gap: 4px; }
+  .pocket-stripes span { height: 8px; }
+}
+
+/* Short landscape phones: let the glass use the height */
+@media (max-height: 520px) and (orientation: landscape) {
+  .theme-pocket { --glass-w: min(420px, calc((100vh - 140px) * 1.6)); --dpad: 120px; --ab: 52px; }
+  .pocket-device { padding-bottom: 64px; }
+  .pocket-grille { display: none; }
+}

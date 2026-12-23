@@ -25,22 +25,6 @@ export function createScreen(canvas, { games = {}, input, onFrame, drawOptions =
   const pulse = (t) => drawOptions().flash === false || blink(t);
 
   const cards = {
-    "moon-hop"() {
-      g.strokeStyle = "#E3B23C";
-      g.lineWidth = 2;
-      g.beginPath();
-      [[0, 160], [40, 140], [70, 170], [110, 128], [150, 150], [190, 150], [220, 116], [250, 176], [290, 176], [320, 140]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-      g.stroke();
-      g.fillStyle = COLOURS.orange;
-      g.fillRect(250, 174, 40, 4);
-      const ly = 60 + Math.sin(clock * 1.2) * 10;
-      g.strokeStyle = COLOURS.amberSoft;
-      g.strokeRect(262, ly, 16, 9);
-      g.beginPath(); g.moveTo(262, ly + 9); g.lineTo(256, ly + 18); g.moveTo(278, ly + 9); g.lineTo(284, ly + 18); g.stroke();
-      if (pulse(clock * 2)) { g.fillStyle = COLOURS.orange; g.fillRect(267, ly + 11, 6, 6); }
-      text(g, "MOON HOP", 8, 6);
-      if (pulse(clock)) text(g, "COMING SOON", W / 2, 80, { size: 18, align: "center" });
-    },
     chopper() {
       const cy = 90 + Math.sin(clock * 2) * 14;
       g.fillStyle = COLOURS.amberSoft;

@@ -1,6 +1,7 @@
 // Hi-Fi Arcade: the core that every look shares. It owns the games, the game screen, the
 // controls, the settings and the sound, and hands the screen to whichever look is showing:
-// the Night drive car dash (js/looks/dash.js) or the Avocado den TV (js/looks/tv.js).
+// the Night drive car dash (js/looks/dash.js), the Avocado den TV (js/looks/tv.js) or the
+// Sunset stripe pocket handheld (js/looks/pocket.js).
 // Switching looks keeps your game exactly where it was, paused.
 import { createStore } from "./storage.js";
 import { sound } from "./audio.js";
@@ -8,8 +9,10 @@ import { createScreen } from "./engine/screen.js";
 import { createInput } from "./engine/input.js";
 import { createLaneRunner } from "./games/lane-runner.js";
 import { createBrickBurst } from "./games/brick-burst.js";
+import { createMoonHop } from "./games/moon-hop.js";
 import { createDashLook } from "./looks/dash.js";
 import { createTvLook } from "./looks/tv.js";
+import { createPocketLook } from "./looks/pocket.js";
 import { nameOf } from "./tv/channels.js";
 import { registerOffline, setupInstall, createWakeLock } from "./install.js";
 
@@ -43,7 +46,7 @@ function saveBest(id, best) {
 
 function commonEvents(id) {
   return {
-    pause() { announce("Paused."); tell("pause"); },
+    pause() { sound.setThrust(false); announce("Paused."); tell("pause"); },
     resume() { announce("Carry on."); tell("resume"); },
     level({ level }) { sound.levelUp(); announce(`Level ${level}.`); tell("level", { level }); },
     over({ score, best, newBest }) {
@@ -93,6 +96,25 @@ const games = {
       },
     },
   }),
+  "moon-hop": createMoonHop({
+    best: settings.best["moon-hop"] ?? 0,
+    events: {
+      ...commonEvents("moon-hop"),
+      start() { sound.start(); announce("Lift off. Hold the thruster to slow your fall, drift left and right, and land gently on a pad."); },
+      thrust({ on }) { sound.setThrust(on); },
+      empty() { sound.empty(); announce("Out of fuel."); },
+      land({ mult, points, soft }) {
+        sound.land(soft);
+        announce(`${soft ? "Perfect landing" : "Landed"} on a times ${mult} pad. ${points} points.`);
+      },
+      crash({ lives }) {
+        sound.setThrust(false);
+        sound.crash();
+        if (settings.shake && !reduceMotion()) navigator.vibrate?.(90);
+        if (lives > 0) announce(lives === 1 ? "Crashed. Last lander." : `Crashed. ${lives} landers left.`);
+      },
+    },
+  }),
 };
 
 /** What the Start button says right now, for the game on screen. */
@@ -100,6 +122,7 @@ function startLabel(id) {
   const game = games[id];
   if (!game) return "Start";
   const st = game.state;
+  if (game.holdsStart) return "Thrust";
   if (st.mode === "playing") return st.served === false ? "Launch" : "Pause";
   return { ready: "Start", paused: "Resume", over: "Again" }[st.mode] ?? "Start";
 }
@@ -167,40 +190,49 @@ function press(action) {
   input.push(action);
 }
 
-// Buttons marked data-action work in every look. A press counts once; holding keeps the
-// direction held, for Brick Burst's paddle.
-for (const btn of $$("[data-action]")) {
+/** Hold something (a direction, or the thruster) until this pointer lets go. */
+function holdUntilRelease(el, pointerId, what) {
+  input.hold(what, true);
+  el.setPointerCapture?.(pointerId);
+  const letGo = () => { input.hold(what, false); el.removeEventListener("pointerup", letGo); el.removeEventListener("pointercancel", letGo); };
+  el.addEventListener("pointerup", letGo);
+  el.addEventListener("pointercancel", letGo);
+}
+
+// Buttons marked data-action work in every look. A press counts once. Directions stay held
+// while the button is down (Brick Burst's paddle, Moon Hop's drift), and data-hold buttons hold
+// something too (the handheld's A and D-pad up hold Moon Hop's thruster). While a lander is
+// flying, the dash's and the TV's centre button holds the thruster instead of pausing.
+for (const btn of $$("[data-action], [data-hold]")) {
   const action = btn.dataset.action;
-  const holds = action === "left" || action === "right";
+  const holdsAlways = btn.dataset.hold;
   btn.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    press(action);
-    if (holds) {
-      input.hold(action, true);
-      btn.setPointerCapture?.(e.pointerId);
-      const letGo = () => { input.hold(action, false); btn.removeEventListener("pointerup", letGo); btn.removeEventListener("pointercancel", letGo); };
-      btn.addEventListener("pointerup", letGo);
-      btn.addEventListener("pointercancel", letGo);
+    if (e.button !== 0 || !powered) return;
+    const game = games[screen.station];
+    if (action === "start" && game?.holdsStart && !("noHold" in btn.dataset)) {
+      holdUntilRelease(btn, e.pointerId, "thrust");
+      return;
     }
+    if (action) press(action);
+    if (action === "left" || action === "right") holdUntilRelease(btn, e.pointerId, action);
+    if (holdsAlways) holdUntilRelease(btn, e.pointerId, holdsAlways);
   });
   // Enter and Space on a focused button arrive as a click with no pointer: one press.
-  btn.addEventListener("click", (e) => { if (e.detail === 0) press(action); });
+  btn.addEventListener("click", (e) => { if (e.detail === 0 && action) press(action); });
 }
 
 // Tap the screen: the left half moves left and the right half moves right (held for as long as
-// your finger is down), and a tap on a title or game-over card starts a game.
+// your finger is down), and a tap on a title or game-over card starts a game. In Moon Hop the
+// middle third holds the thruster.
 $("#screen").addEventListener("pointerdown", (e) => {
   const game = games[screen.station];
   if (!game || game.state.mode !== "playing") return press("start");
   const r = e.currentTarget.getBoundingClientRect();
-  const dir = e.clientX - r.left < r.width / 2 ? "left" : "right";
+  const across = (e.clientX - r.left) / r.width;
+  if (game.holdsStart && across > 1 / 3 && across < 2 / 3) return holdUntilRelease(e.currentTarget, e.pointerId, "thrust");
+  const dir = across < 0.5 ? "left" : "right";
   press(dir);
-  input.hold(dir, true);
-  const canvas = e.currentTarget;
-  canvas.setPointerCapture?.(e.pointerId);
-  const letGo = () => { input.hold(dir, false); canvas.removeEventListener("pointerup", letGo); canvas.removeEventListener("pointercancel", letGo); };
-  canvas.addEventListener("pointerup", letGo);
-  canvas.addEventListener("pointercancel", letGo);
+  holdUntilRelease(e.currentTarget, e.pointerId, dir);
 });
 
 const keysDown = new Set();
@@ -213,13 +245,19 @@ addEventListener("keydown", (e) => {
     if (!keysDown.has(e.key)) { keysDown.add(e.key); press(dir); input.hold(dir, true); }
     return;
   }
+  // The up arrow holds Moon Hop's thruster.
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!keysDown.has(e.key)) { keysDown.add(e.key); input.hold("thrust", true); }
+    return;
+  }
   if (e.repeat) return;
   const onButton = e.target.closest?.("button, a");
   if (e.key === "Escape") press("pause");
   else if (e.key === " " && !onButton) { e.preventDefault(); press("start"); }
 });
 addEventListener("keyup", (e) => {
-  const dir = { ArrowLeft: "left", ArrowRight: "right" }[e.key];
+  const dir = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "thrust" }[e.key];
   if (dir && keysDown.delete(e.key)) input.hold(dir, false);
 });
 // Leaving the window lets go of everything, so the paddle never slides off by itself.
@@ -251,13 +289,15 @@ const ctx = {
   isShowing: (l) => l === look,
   switchLook: (name) => switchLook(name),
 };
-const looks = { dash: createDashLook(ctx), tv: createTvLook(ctx) };
+const looks = { dash: createDashLook(ctx), tv: createTvLook(ctx), pocket: createPocketLook(ctx) };
 
 /** Show one look: its body class, its panel wording, and the game screen moved into its set. */
 function show(name) {
   look = looks[name];
   body.classList.toggle("theme-dash", name === "dash");
   body.classList.toggle("theme-tv", name === "tv");
+  body.classList.toggle("theme-pocket", name === "pocket");
+  sound.setSpeaker(name === "pocket" ? "piezo" : "full");
   body.dataset.look = name;
   for (const [n, l] of Object.entries(looks)) l.root.hidden = n !== name;
   for (const [n, l] of Object.entries(looks)) l.power.hidden = n !== name || powered;
@@ -275,7 +315,11 @@ function switchLook(name) {
   look.follow?.(carry);
   sound.clunk();
   if (powered) look.enter();
-  announce(name === "tv" ? "Woodgrain TV. Turn the channel knob to pick a game." : "Car dashboard. Tune the radio to pick a game.");
+  announce({
+    dash: "Car dashboard. Tune the radio to pick a game.",
+    tv: "Woodgrain TV. Turn the channel knob to pick a game.",
+    pocket: "Pocket handheld. Press GAME to pick a game.",
+  }[name]);
 }
 
 // ---------- Switching on: the car's key, or the TV's pull knob ----------
@@ -304,8 +348,8 @@ for (const btn of $$("[data-power-on]")) {
 setupInstall({ button: $("#install"), note: $("#install-note") });
 
 // ---------- Start-up ----------
-// Phones open on whichever look you used last; the pocket handheld will become their first look when it arrives.
+// A phone's first visit opens on the pocket handheld; after that, every device opens on the look you used last.
+if (store.fresh && matchMedia("(max-width: 700px)").matches) settings = store.set({ look: "pocket" });
 show(settings.look);
-looks.dash.init();
-looks.tv.init();
+Object.values(looks).forEach((l) => l.init());
 $("[data-power-on]", look.power).focus({ preventScroll: true });

@@ -188,17 +188,19 @@ export function createBrickBurst({ best = 0, events = {} } = {}) {
     s.clock += dt;
     s.pops = s.pops.filter((p) => (p.t += dt) < 0.25);
 
+    // "fire" (the handheld's A button) starts, launches and resumes, but never pauses.
+    const go = actions.has("start") || actions.has("fire");
     if (s.mode === "ready") {
-      if (actions.has("start")) start();
+      if (go) start();
       return;
     }
     if (s.mode === "over") {
       s.overFor += dt;
-      if (s.overFor > 0.8 && actions.has("start")) start();
+      if (s.overFor > 0.8 && go) start();
       return;
     }
     if (s.mode === "paused") {
-      if (actions.has("start") || actions.has("pause")) { s.mode = "playing"; emit("resume"); }
+      if (go || actions.has("pause")) { s.mode = "playing"; emit("resume"); }
       return;
     }
     if (actions.has("pause") || (s.served && actions.has("start"))) {
@@ -217,7 +219,7 @@ export function createBrickBurst({ best = 0, events = {} } = {}) {
       s.ball.x = s.paddle + PADDLE.w / 2 - BALL / 2;
       s.serveFor += dt;
       // Launch, or after three seconds the ball goes by itself, so no one is left waiting.
-      if (actions.has("start") || s.serveFor >= 3) launch();
+      if (go || s.serveFor >= 3) launch();
       return;
     }
     moveBall(dt);

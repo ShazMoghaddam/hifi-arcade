@@ -1,12 +1,12 @@
 // The Night drive car dash. The radio picks the game, and the instruments read it: the
-// speedometer shows the speed (the road in Lane Runner, the ball in Brick Burst), fuel shows
-// lives or balls left, heat shows the level, and the drum counters show the score.
+// speedometer shows the speed (the road, the ball or the lander), fuel shows lives, balls or
+// landers left, heat shows the level, and the drum counters show the score.
 import { createGauge } from "../dash/gauge.js";
 import { createTape } from "../dash/tape.js";
 import { createTuner } from "../dash/tuner.js";
 import { STATIONS, dialPosition, nearest, presetStations, signal } from "../dash/stations.js";
 
-// Both games have three lives and six levels, so the fuel and heat gauges suit either.
+// Every game has three lives and six levels, so the fuel and heat gauges suit them all.
 const LIVES = 3;
 const LEVELS = 6;
 
@@ -225,7 +225,7 @@ export function createDashLook(ctx) {
     notOnAir() {
       sound.clunk();
       flashReadout("Game coming soon");
-      announce("This game is coming soon. Lane Runner is on 88.1 and Brick Burst on 94.6.");
+      announce("No game on this station yet. Lane Runner is on 88.1, Brick Burst on 94.6 and Moon Hop on 101.3.");
     },
 
     on(name, detail) {

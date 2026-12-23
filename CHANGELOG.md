@@ -2,6 +2,33 @@
 
 All notable changes to Hi-Fi Arcade are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## v0.4.0 (2026-12-23)
+
+**Moon Hop, and the pocket handheld.** The third game, and the third and last look.
+
+- **Moon Hop:** land the lander gently on a pad on 101.3 FM and TV channel 7. Hold the thruster to slow your fall
+  and drift left and right. Three pads on every ground (x1, x2 and x3, the smaller the better), a bonus for a very
+  soft landing, fuel that carries over with a top-up after each landing, three landers, and gravity that grows a
+  little with each new ground.
+- **The Sunset stripe handheld:** a cream pocket handheld from about 1979, with orange, mustard and toffee stripes.
+  Landscape on desktops and tablets, upright on phones.
+- **Reflective LCD:** every game turns into dark ink on pale grey-green glass, with the score in seven-segment LCD
+  digits that show their unlit segments.
+- **Slide to switch on,** with a click, a three-note jingle and an LCD that darkens in.
+- **GAME button** with an LCD marker that moves along the printed game list; **D-pad, A and B**; a volume wheel; and
+  the **Battery hatch** for settings.
+- **Piezo sound:** in the handheld, every sound goes through a thin, buzzy filter, and the buttons give a soft
+  rubber-dome click.
+- **Phones open in the handheld** on a first visit. After that, every device opens on the look you used last.
+- **Moon Hop in every look:** in the car and on the TV, the centre button reads Thrust while you fly. On a touch
+  screen, hold the middle of the screen to thrust. In the car, the speedometer shows the lander's speed, fuel shows
+  landers left and heat shows the level.
+- **Gamepads now match the handheld:** A starts, launches and holds the thruster but never pauses; B pauses; Start
+  does both. The up arrow holds the thruster on a keyboard.
+- **Checks:** Moon Hop's rules are tested, including an autopilot that lands on 30 different grounds, so every
+  ground can be landed on. The handheld's colour pairs are tested for WCAG AA, and every screen in all three looks
+  passes axe-core against WCAG 2.2 AA with no issues.
+
 ## v0.3.0 (2026-12-23)
 
 **Brick Burst, and the woodgrain TV.** A second game, and a second look to play it in.

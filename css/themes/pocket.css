@@ -1,0 +1,50 @@
+/* The pocket handheld look, "Sunset stripe": a cream handheld from about 1979, with orange,
+   mustard and toffee stripes and a reflective LCD, lying on a brown corduroy bedspread.
+   The tests check the main text pairs pass WCAG AA. */
+.theme-pocket {
+  /* The bedspread */
+  --cord-1: #4A2E1C;
+  --cord-2: #3B2414;
+  --room-ink: #EFE6D2;
+  --room-muted: #E2CDA8;
+  --room-accent: #F2C14E;
+
+  /* The case */
+  --case: #EFE6D2;
+  --case-hi: #F4ECDA;
+  --case-lo: #E4D8BC;
+  --case-well: #D9CCAE;
+  --stamp: #5A3A1E;
+  --brand: #8A3A10;
+  --stripe-1: #E8762C;
+  --stripe-2: #E3B23C;
+  --stripe-3: #8A5A34;
+  --bezel: #3A2A1E;
+  --bezel-ink: #E9DCC0;
+  --bezel-accent: #F2C14E;
+  --rubber: #3A2A1E;
+  --rubber-hi: #4A382A;
+  --rubber-lo: #2A1D14;
+
+  /* The LCD: pale grey-green glass, dark ink */
+  --lcd: #B9C2A2;
+  --lcd-hi: #C4CCAC;
+  --lcd-lo: #A7B18C;
+  --lcd-ink: #1F2618;
+  --lcd-ghost: rgba(31, 38, 24, 0.08);
+  --lcd-shadow: rgba(31, 38, 24, 0.22);
+
+  /* Shared names that the page frame (footer, links, focus ring, panel) uses */
+  --vinyl: #3B2414;
+  --letter: #EFE6D2;
+  --muted: #E2CDA8;
+  --hood-edge: #6B4A30;
+  --link: #F2C14E;
+  --link-hover: #FFDC85;
+  --focus: #F2C14E;
+  --foot-triangle: #E8762C;
+  --brand-ink: #F2C14E;
+  --walnut: linear-gradient(180deg, #F4ECDA, #E4D8BC);
+  --leather-grain: none;
+  --stitch: #D6C49C;
+}

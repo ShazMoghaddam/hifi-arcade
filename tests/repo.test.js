@@ -28,13 +28,13 @@ test("the page loads nothing from other sites and has no inline scripts or style
   for (const url of loads) assert.ok(!/^(https?:)?\/\//.test(url), `outside resource: ${url}`);
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), "inline script found");
   assert.ok(!/\sstyle="/.test(html), "inline style found");
-  for (const css of ["css/base.css", "css/themes/dash.css", "css/dash.css", "css/themes/tv.css", "css/tv.css"]) {
+  for (const css of ["css/base.css", "css/themes/dash.css", "css/dash.css", "css/themes/tv.css", "css/tv.css", "css/themes/pocket.css", "css/pocket.css"]) {
     assert.ok(!/url\(["']?(https?:)?\/\//.test(read(css)), `outside url() in ${css}`);
   }
 });
 
 test("no emojis and no em dashes in the page or the docs", () => {
-  for (const file of ["index.html", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "js/main.js", "js/audio.js", "js/storage.js", "js/engine/screen.js", "js/looks/dash.js", "js/looks/tv.js", "js/tv/channels.js", "js/tv/knob.js", "js/tv/flap.js", "js/games/brick-burst.js", "css/tv.css", "css/themes/tv.css", "js/dash/tuner.js", "js/dash/gauge.js", "js/dash/tape.js", "js/dash/stations.js", "js/dash/dial-math.js", "js/engine/draw.js", "js/engine/input.js", "js/games/lane-runner.js", "js/install.js", "sw.js"]) {
+  for (const file of ["index.html", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "js/main.js", "js/audio.js", "js/storage.js", "js/engine/screen.js", "js/looks/dash.js", "js/looks/tv.js", "js/tv/channels.js", "js/tv/knob.js", "js/tv/flap.js", "js/games/brick-burst.js", "js/games/moon-hop.js", "js/looks/pocket.js", "js/pocket/lcd-digits.js", "css/tv.css", "css/themes/tv.css", "css/pocket.css", "css/themes/pocket.css", "js/dash/tuner.js", "js/dash/gauge.js", "js/dash/tape.js", "js/dash/stations.js", "js/dash/dial-math.js", "js/engine/draw.js", "js/engine/input.js", "js/games/lane-runner.js", "js/install.js", "sw.js"]) {
     const text = read(file);
     assert.ok(!text.includes("\u2014"), `em dash in ${file}`);
     assert.ok(!/\p{Extended_Pictographic}/u.test(text.replace(/[\u00a9\u00ae]/g, "")), `emoji in ${file}`);
@@ -92,6 +92,21 @@ test("the TV's text colours pass WCAG AA (4.5:1), with the den lamp on and off",
       const ratio = contrast(v[fg], v[bg]);
       assert.ok(ratio >= 4.5, `${name}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
     }
+  }
+});
+
+test("the pocket handheld's text colours pass WCAG AA (4.5:1)", () => {
+  const v = themeVars(read("css/themes/pocket.css"), ".theme-pocket {");
+  const pairs = [
+    ["room-ink", "cord-1"], ["room-ink", "cord-2"], ["room-muted", "cord-1"], ["room-accent", "cord-1"],
+    ["stamp", "case"], ["stamp", "case-lo"], ["stamp", "case-well"], ["brand", "case"],
+    ["bezel-ink", "bezel"], ["bezel-accent", "bezel"],
+    ["lcd-ink", "lcd"], ["lcd-ink", "lcd-lo"],
+    ["letter", "vinyl"], ["muted", "vinyl"], ["link", "vinyl"], ["brand-ink", "vinyl"],
+  ];
+  for (const [fg, bg] of pairs) {
+    const ratio = contrast(v[fg], v[bg]);
+    assert.ok(ratio >= 4.5, `${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
   }
 });
 
