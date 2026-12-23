@@ -24,10 +24,14 @@ on any screen.
 
 - **A game** lives in `js/games/`, with its rules (`update`) kept apart from its picture (`draw`) so the rules can
   be tested in Node. It exposes `state`, `update(dt, presses, held)`, `draw(g, options)`, `pause()` and `kmh` (for
-  the car's speedometer), and gets a station in `js/dash/stations.js` and a channel in `js/tv/channels.js`.
+  the car's speedometer), and gets a station in `js/dash/stations.js`, a channel in `js/tv/channels.js` and a
+  place in `GAME_IDS` in `js/storage.js` (the handheld's game list). Presses are `start`, `fire` (starts and
+  resumes but never pauses), `pause`, `left` and `right`; held is `left`, `right` and `thrust`. A game that
+  wants the centre button held while playing (as Moon Hop does) exposes `holdsStart`.
 - **A look** lives in `js/looks/` and plugs into the core in `js/main.js`. It gives the core its root element, its
   switch-on screen, the place the game screen sits, and `enter`, `leave`, `follow` and `frame`. Buttons marked
-  `data-action`, `data-setting`, `data-volume`, `data-open-panel` and `data-power-on` are wired up by the core.
+  `data-action`, `data-hold`, `data-setting`, `data-volume`, `data-open-panel` and `data-power-on` are wired up
+  by the core.
 
 ## Running it
 

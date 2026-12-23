@@ -3,7 +3,7 @@
 // saves its files, then clears out the old ones. tests/install.test.js checks this list against
 // the repo, so no file can be forgotten.
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const CACHE = `hifi-arcade-${VERSION}`;
 
 const FILES = [
@@ -14,7 +14,9 @@ const FILES = [
   "css/dash.css",
   "css/themes/dash.css",
   "css/themes/tv.css",
+  "css/themes/pocket.css",
   "css/tv.css",
+  "css/pocket.css",
   "js/main.js",
   "js/audio.js",
   "js/storage.js",
@@ -29,8 +31,11 @@ const FILES = [
   "js/engine/screen.js",
   "js/games/brick-burst.js",
   "js/games/lane-runner.js",
+  "js/games/moon-hop.js",
   "js/looks/dash.js",
+  "js/looks/pocket.js",
   "js/looks/tv.js",
+  "js/pocket/lcd-digits.js",
   "js/tv/channels.js",
   "js/tv/flap.js",
   "js/tv/knob.js",

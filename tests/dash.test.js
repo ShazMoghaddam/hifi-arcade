@@ -101,3 +101,14 @@ test("the TV look, the den lamp and the channel are saved, and odd values are ig
   assert.equal(clean({ channel: 14 }).channel, DEFAULTS.channel);
   assert.equal(clean({ channel: 4.5 }).channel, DEFAULTS.channel);
 });
+
+test("a first visit is told apart from a return visit, and the pocket look is saved", () => {
+  const backend = memory();
+  const a = createStore(backend);
+  assert.equal(a.fresh, true);
+  a.set({ look: "pocket" });
+  assert.equal(a.fresh, false);
+  const b = createStore(backend);
+  assert.equal(b.fresh, false);
+  assert.equal(b.get().look, "pocket");
+});

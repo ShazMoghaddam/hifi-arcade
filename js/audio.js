@@ -10,6 +10,10 @@ let staticGain = null;
 let idleGain = null;
 let idleOsc = null;
 let enabled = true;
+let speakerHp = null;
+let speakerPeak = null;
+let thrustGain = null;
+let piezo = false;
 
 function noise(seconds = 2) {
   const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
@@ -63,7 +67,16 @@ export const sound = {
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = enabled ? 0.9 : 0;
-    master.connect(ctx.destination);
+    // The speaker: full range for the car and the TV; thin and buzzy, like a piezo, for the handheld.
+    speakerHp = ctx.createBiquadFilter();
+    speakerHp.type = "highpass";
+    speakerHp.frequency.value = piezo ? 750 : 20;
+    speakerPeak = ctx.createBiquadFilter();
+    speakerPeak.type = "peaking";
+    speakerPeak.frequency.value = 2600;
+    speakerPeak.Q.value = 1.2;
+    speakerPeak.gain.value = piezo ? 7 : 0;
+    master.connect(speakerHp).connect(speakerPeak).connect(ctx.destination);
     noiseBuffer = noise();
 
     // Radio static: looped noise through a band-pass, faded in and out by the tuner.
@@ -97,6 +110,19 @@ export const sound = {
     idle.connect(lp).connect(idleGain).connect(master);
     idle.start();
     throb.start();
+
+    // Moon Hop's thruster: a buzzy hiss, faded in while it fires.
+    const jet = ctx.createBufferSource();
+    jet.buffer = noiseBuffer;
+    jet.loop = true;
+    const jetFilter = ctx.createBiquadFilter();
+    jetFilter.type = "bandpass";
+    jetFilter.frequency.value = 900;
+    jetFilter.Q.value = 0.7;
+    thrustGain = ctx.createGain();
+    thrustGain.gain.value = 0;
+    jet.connect(jetFilter).connect(thrustGain).connect(master);
+    jet.start();
     return ctx.resume();
   },
 
@@ -119,6 +145,14 @@ export const sound = {
   setStatic(level) {
     if (!staticGain) return;
     staticGain.gain.setTargetAtTime(Math.max(0, Math.min(1, level)) * 0.06, ctx.currentTime, 0.05);
+  },
+
+  /** "piezo" for the handheld's tiny speaker, "full" for the car and the TV. */
+  setSpeaker(kind) {
+    piezo = kind === "piezo";
+    if (!speakerHp) return;
+    speakerHp.frequency.setTargetAtTime(piezo ? 750 : 20, ctx.currentTime, 0.05);
+    speakerPeak.gain.setTargetAtTime(piezo ? 7 : 0, ctx.currentTime, 0.05);
   },
 
   /** The car's engine: running in the dash look, silent in the others. */
@@ -167,6 +201,30 @@ export const sound = {
   brick(row = 5) { tone({ freq: 330 + (5 - row) * 70, type: "square", peak: 0.05, attack: 0.002, release: 0.07 }); },
   launch() { tone({ freq: 440, type: "square", peak: 0.045, release: 0.05 }); tone({ freq: 660, type: "square", peak: 0.045, release: 0.08, at: 0.06 }); },
   lost() { tone({ freq: 392, type: "square", peak: 0.06, release: 0.5, glideTo: 98 }); },
+
+  // ---------- Moon Hop ----------
+  setThrust(on) {
+    if (!thrustGain) return;
+    thrustGain.gain.setTargetAtTime(on ? 0.09 : 0, ctx.currentTime, on ? 0.03 : 0.08);
+  },
+  /** Beep-beep for a landing; a rising run for a perfect one. */
+  land(soft = false) {
+    tone({ freq: 880, type: "square", peak: 0.05, release: 0.06 });
+    tone({ freq: 880, type: "square", peak: 0.05, release: 0.06, at: 0.12 });
+    if (soft) [988, 1175, 1319, 1568].forEach((f, i) => tone({ freq: f, type: "square", peak: 0.045, release: 0.06, at: 0.3 + i * 0.07 }));
+  },
+  empty() { tone({ freq: 220, type: "square", peak: 0.05, release: 0.25, glideTo: 110 }); },
+
+  // ---------- The handheld ----------
+  /** The power slide clicks, then a three-note jingle from the piezo. */
+  pocketOn() {
+    burst({ freq: 2200, q: 2, peak: 0.2, release: 0.03 });
+    [523, 659, 784].forEach((f, i) => tone({ freq: f, type: "square", peak: 0.05, release: 0.09, at: 0.18 + i * 0.11 }));
+  },
+  /** A soft rubber-dome click, for the handheld's buttons. */
+  dome() { burst({ freq: 1800, q: 1.2, peak: 0.1, release: 0.02 }); },
+  /** The GAME button: a short beep as the marker moves. */
+  beep() { tone({ freq: 1320, type: "square", peak: 0.04, release: 0.05 }); },
 
   chime() { tone({ freq: 659, peak: 0.12, release: 1.2 }); tone({ freq: 523, peak: 0.12, release: 1.4, at: 0.45 }); },
 };

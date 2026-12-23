@@ -5,18 +5,18 @@
 [![Checks](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml/badge.svg)](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-E8762C.svg)](LICENSE)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-E3B23C.svg)
-![Status](https://img.shields.io/badge/status-two%20games%2C%20two%20looks-8A5A34.svg)
+![Status](https://img.shields.io/badge/status-three%20games%2C%20three%20looks-8A5A34.svg)
 
 **[Open Hi-Fi Arcade](https://shazmoghaddam.github.io/hifi-arcade/)**
 
 Hi-Fi Arcade is a set of small, Atari-style games that live inside retro devices: a 70s car dashboard, a woodgrain
 TV and a pocket handheld. The code is modern, but everything you see feels of its era: the device, the fonts, the
 layout, the colours and the sound. In the car you pick a game by tuning the FM radio; on the TV, by turning the
-channel knob.
+channel knob; on the handheld, with the GAME button.
 
-> **Status: v0.3.0, two games and two looks.** Play Lane Runner and Brick Burst in the Night drive car dash or the
-> Avocado den TV, and switch between them mid-game. Moon Hop and Chopper show title cards until they arrive. Follow
-> along in the [changelog](CHANGELOG.md).
+> **Status: v0.4.0, three games and all three looks.** Play Lane Runner, Brick Burst and Moon Hop in the Night
+> drive car dash, the Avocado den TV or the Sunset stripe pocket handheld, and switch between them mid-game. Chopper
+> shows a title card until it arrives. Follow along in the [changelog](CHANGELOG.md).
 
 ## Install it like an app
 
@@ -25,8 +25,8 @@ Hi-Fi Arcade installs from the browser, with no app store:
 | Device | How |
 |---|---|
 | **iPhone and iPad** | In Safari, tap **Share**, then **Add to Home Screen**. |
-| **Android** | Open the **Glovebox** (or the TV's **Drawer**) and press **Add to home screen**, or use Chrome's menu. |
-| **Desktop Chrome and Edge** | The **Add to home screen** button in the Glovebox or Drawer, or the install icon in the address bar. |
+| **Android** | Open the **Glovebox** (the TV's **Drawer**, the handheld's **Battery hatch**) and press **Add to home screen**, or use Chrome's menu. |
+| **Desktop Chrome and Edge** | The **Add to home screen** button in the settings panel, or the install icon in the address bar. |
 
 Once installed it opens **full screen** with no browser bar, and after your first visit it **plays offline**: every
 file is saved on your device. While you're playing, the screen stays awake. Each release saves its files under its
@@ -65,6 +65,24 @@ Keep the ball in play with the paddle and clear the wall. The classic game, with
 Hold a direction to slide the paddle. In the car the speedometer shows the ball's speed, fuel shows your balls left
 and heat the level.
 
+### Moon Hop: 101.3 FM, channel 7
+
+Land the lander gently on a flat pad before the fuel runs out. Hold the thruster to slow your fall, and drift left
+and right.
+
+| | |
+|---|---|
+| **Goal** | Land on a pad. Each landing scores 50 times the pad's multiplier, and a very soft landing adds a bonus of 25 times. |
+| **Pads** | Three on every ground: a wide x1, a middle x2 and a narrow x3. |
+| **Safe landing** | Both feet on the pad, coming down slowly and not sliding sideways. Anything else is a crash. |
+| **Fuel** | The main thruster burns fuel fast and the side thrusters slowly. Fuel carries over, with a top-up after every landing. |
+| **Landers** | Three. A crash costs one, and a new lander always starts with enough fuel for a fair try. |
+| **Levels** | Every landing brings new ground and slightly stronger gravity. |
+
+Hold the up arrow, the handheld's A button or D-pad up, or the centre button in the car and on the TV (it reads
+**Thrust** while you fly). On a touch screen you can also hold the middle of the screen to thrust, and either side to
+drift. A test flies an autopilot onto 30 different grounds, to prove every ground can be landed on.
+
 ## The dashboard: Night drive
 
 A 70s dashboard at night, glowing amber. Everything on it works.
@@ -83,7 +101,7 @@ buttons on touch screens. All of it is drawn in CSS, so there are no image files
 | **Tape counters** | Score and best score on rolling counter drums. |
 | **Warning lamps** | Blue: beating your best. Green: lap complete. Amber: paused. Red: last life. |
 | **Rocker switches** | Sound, screen glow and scanlines, and the lights. Lights off gives the day look: sunlit vinyl and cream dials. |
-| **Look knob** | Click it to switch to the TV. Your game comes with you, paused. The Pocket look is coming. |
+| **Look knob** | Click it to switch to the TV. Your game comes with you, paused. The handheld is in the glovebox's Look section. |
 | **Odometer and trip** | The odometer counts every kilometre you've ever driven, saved on your device. The trip counts this session. |
 | **Glovebox** | Settings, looks, the trip reset, controls and credits, in a glovebox that drops open. |
 
@@ -126,18 +144,37 @@ chrome carry handle and the knob and speaker at the bottom.
 | Scoring | Split-flap clatter as the digits turn |
 | Brick Burst | Square-wave blips: low off the paddle, and higher for each row of brick |
 
+## The pocket handheld: Sunset stripe
+
+A cream pocket handheld from about 1979, with orange, mustard and toffee stripes, lying on a brown corduroy
+bedspread. On desktops and tablets it lies landscape, like the wide handhelds of the time; on phones it stands
+upright, with the controls at thumb height. **Phones open in the handheld on a first visit.**
+
+| Part | What it does |
+|---|---|
+| **Power slide** | Slide to ON. A click and a three-note jingle, then the liquid crystal darkens in. |
+| **Reflective LCD** | Every game turns into dark ink on pale grey-green glass, so Brick Burst's rainbow becomes six shades of ink, as on a real handheld. |
+| **LCD score strip** | Your score and best in seven-segment digits, with the unlit segments faintly showing. |
+| **GAME button** | Steps through the games. A small LCD marker moves along the list printed under the screen. |
+| **D-pad, A and B** | Left and right move; up and A hold Moon Hop's thruster. A starts, launches and resumes but never pauses; B and START pause. |
+| **Volume wheel** | Mutes and unmutes. |
+| **Battery hatch** | The settings, behind a snap-open hatch. |
+
+Every sound goes through a thin, buzzy filter, like the piezo speaker in a real handheld, and the buttons give a
+soft rubber-dome click.
+
 ## The plan
 
 ### Three looks
 
 Players can switch looks at any time, and every game plays in every look. Switching keeps your game where it was,
-paused. When the pocket handheld arrives, phones will start in it.
+paused. Phones start in the pocket handheld on a first visit.
 
 | Look | Colours | Signature details |
 |---|---|---|
 | **Car dashboard** (built) | Amber glow on dark brown | Gauges, FM tuner game picker, drum counters, chunky dash buttons |
 | **Woodgrain TV** (built) | Avocado green with woodgrain | Channel and volume knobs, cartridge label, alloy toggle switches, split-flap counters |
-| **Pocket handheld** | Cream with orange stripes | D-pad, A and B buttons, speaker grille |
+| **Pocket handheld** (built) | Cream with orange stripes | Reflective LCD, LCD score digits, D-pad, A and B buttons, power slide, speaker grille |
 
 ### Four games
 
@@ -147,7 +184,7 @@ Every game needs one or two inputs, so it plays the same with keys, touch or a g
 |---|---|---|---|
 | 88.1 | 2 | **Lane Runner** (playable) | Steer between lanes and dodge oncoming cars |
 | 94.6 | 4 | **Brick Burst** (playable) | Bounce the ball and clear the wall |
-| 101.3 | 7 | **Moon Hop** | Thrust gently and land on the pad before the fuel runs out |
+| 101.3 | 7 | **Moon Hop** (playable) | Thrust gently and land on the pad before the fuel runs out |
 | 107.9 | 9 | **Chopper** | Fly a helicopter and dodge incoming missiles |
 
 ### Build stages
@@ -162,8 +199,9 @@ Design comes first: each look is designed and signed off before it's built.
 | v0.1.0 | The engine and Lane Runner, the first playable game |
 | v0.2.0 | Install to home screen, offline play, comfort switches, accessibility audit |
 | | Woodgrain TV design round: "Avocado den", signed off |
-| v0.3.0 | Brick Burst and the woodgrain TV look (this release) |
-| v0.4.0 | Moon Hop and the pocket handheld look |
+| v0.3.0 | Brick Burst and the woodgrain TV look |
+| | Pocket handheld design round: "Sunset stripe", signed off |
+| v0.4.0 | Moon Hop and the pocket handheld look (this release) |
 | v1.0.0 | Chopper, a shareable high-score card, and launch |
 
 ## Built to work for everyone
@@ -173,9 +211,9 @@ Design comes first: each look is designed and signed off before it's built.
 - **Comfortable.** Screen glow and scanlines, screen shake and vibration, and flashing each have their own switch in
   the glovebox. Reduce Motion is respected: decoration holds still and shaking stops, while the game itself plays on.
 - **Readable.** Text meets WCAG AA contrast in every look: the dash at night and by day, the TV with the lamp on
-  and off. The tests check the colour pairs.
-- **Audited.** Every screen (the car's ignition, dash night and day, and glovebox; the TV's switch-on screen, the set
-  with the lamp on and off, and the drawer; on desktop and phone) passes an
+  and off, and the handheld's case, bezel and LCD. The tests check the colour pairs.
+- **Audited.** Every screen in all three looks (switch-on screens, the device itself, and the glovebox, drawer and
+  battery hatch, on desktop and phone) passes an
   [axe-core](https://github.com/dequelabs/axe-core) audit against WCAG 2.2 AA with no issues, and every control is
   at least 44 px.
 - **Private and secure.** No accounts, no cookies, no trackers, nothing loaded from other sites, and a strict Content
@@ -195,17 +233,20 @@ sw.js                   offline play: saves every file on the device
 css/base.css            fonts, reset, shared helpers, footer
 css/dash.css            the dashboard's parts and its phone and tablet layouts
 css/tv.css              the TV's parts, and its tablet set and phone portable
+css/pocket.css          the handheld's parts, landscape and upright, and the LCD effect
 css/themes/dash.css     Night drive colours, night and day
 css/themes/tv.css       Avocado den colours, lamp on and off
+css/themes/pocket.css   Sunset stripe colours
 js/main.js              the core: games, controls, settings and switching looks
 js/audio.js             every sound, made with the Web Audio API
 js/storage.js           settings and the odometer, saved on the device
 js/install.js           offline, the Install button and keeping the screen awake
-js/looks/               one file per look (dash.js, tv.js), each plugged into the core
+js/looks/               one file per look (dash.js, tv.js, pocket.js), each plugged into the core
 js/dash/                the car's gauges, drum counters, tuner and stations
 js/tv/                  the TV's channels, channel knob and split-flap counters
+js/pocket/              the handheld's LCD digits
 js/engine/              the game screen, input from every device, and drawing helpers
-js/games/               one file per game (lane-runner.js, brick-burst.js)
+js/games/               one file per game (lane-runner.js, brick-burst.js, moon-hop.js)
 assets/fonts/           self-hosted fonts and their licences
 tests/                  checks run by npm test and CI
 ```
@@ -223,16 +264,18 @@ avocado surround, chrome rim and tube all curve in parallel.
 
 | Action | Keyboard | Touch or mouse | Gamepad |
 |---|---|---|---|
-| Switch on | Enter on the key or the pull knob | Tap the key or the pull knob | |
-| Start, pause, carry on | Space, or Escape to pause | The Start button, or tap the screen | A or Start |
-| Launch the ball (Brick Burst) | Space | The Launch button | A |
-| Steer or move the paddle | Left and right arrows (hold to slide the paddle) | The arrow buttons, or touch and hold either side of the screen | D-pad or left stick |
+| Switch on | Enter on the key, the pull knob or the power slide | Tap the key, the pull knob or the power slide | |
+| Start, pause, carry on | Space, or Escape to pause | The Start button, or tap the screen; on the handheld, A starts and B pauses | A starts, B pauses, Start does both |
+| Launch the ball (Brick Burst) | Space | The Launch button, or A on the handheld | A |
+| Steer, move the paddle, drift | Left and right arrows (hold to keep moving) | The arrow buttons or D-pad, or touch and hold either side of the screen | D-pad or left stick |
+| Thrust (Moon Hop) | Hold the up arrow | Hold Thrust, A or D-pad up, or the middle of the screen | Hold A, D-pad up or stick up |
+| Pick a game on the handheld | Tab to GAME, then Enter | Press GAME | |
 | Tune the radio | Focus the dial, then arrows, Page Up and Page Down | Drag or scroll the dial | |
 | Change channel | Focus the knob, then arrows, Home, End and Page Up | Tap the knob for the next game, or drag it | |
 | Pick a game in the car | Tab to a preset, then Enter | Press a preset | |
 | Switch look | The Look knob, or the Look section of the glovebox or drawer | The same | |
 
-The game pauses by itself when you open the glovebox or drawer, switch tabs, change the game or switch looks.
+The game pauses by itself when you open the settings panel, switch tabs, change the game or switch looks.
 
 There are no single-letter shortcuts, so screen reader and speech users never trigger anything by accident.
 
