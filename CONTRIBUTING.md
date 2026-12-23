@@ -34,6 +34,9 @@ on any screen.
   switch-on screen, the place the game screen sits, and `enter`, `leave`, `follow` and `frame`. Buttons marked
   `data-action`, `data-hold`, `data-setting`, `data-volume`, `data-open-panel`, `data-power-on` and `data-share`
   are wired up by the core. A new look also needs a score card in `js/share/card.js`.
+- **Screenshots and artwork.** If a change alters how a look appears, retake the screenshots and redraw the banner
+  and link preview: serve the app on port 8123, then run `python3 media/src/capture.py` and
+  `python3 media/src/render.py` (see "Banner, link preview and screenshots" in the README).
 
 ## Running it
 

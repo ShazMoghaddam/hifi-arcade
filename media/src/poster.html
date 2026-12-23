@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- Source for media/social-preview.jpg (1280x640) and media/og-preview.jpg (1200x630).
+     Rendered by media/src/render.py from the screenshots in media/screens, which opens this page at each size and saves a screenshot. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Yellowtail; src: url(../../assets/fonts/yellowtail.woff2); }
+  @font-face { font-family: Bebas; src: url(../../assets/fonts/bebas-neue.woff2); }
+  @font-face { font-family: Jost; font-weight: 500; src: url(../../assets/fonts/jost-500.woff2); }
+  @font-face { font-family: Jost; font-weight: 600; src: url(../../assets/fonts/jost-600.woff2); }
+  @font-face { font-family: Mono; src: url(../../assets/fonts/space-mono-400.woff2); }
+
+  /* One spacing unit drives every gap: the 640px poster is 10 units tall. */
+  :root { --u: calc(100vh / 10); --pad: var(--u); }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(120% 90% at 18% 30%, #2E2116 0%, #17110C 60%),
+      #17110C;
+    color: #F2E6CC;
+    font-family: Jost, sans-serif;
+  }
+  /* Film grain, the same idea as the app's Glow setting. */
+  body::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* The sunset stripe: four bands that sweep in from the left and run behind the devices. */
+  .stripes { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 1.1); display: grid; gap: calc(var(--u) * .08); }
+  .stripes i { display: block; height: calc(var(--u) * .22); }
+  .stripes i:nth-child(1) { background: #C9611F; }
+  .stripes i:nth-child(2) { background: #E8762C; }
+  .stripes i:nth-child(3) { background: #F2C14E; }
+  .stripes i:nth-child(4) { background: #8C9A45; }
+
+  .words { position: absolute; left: var(--pad); top: var(--pad); bottom: calc(var(--u) * 2.75); width: 46vw; display: flex; flex-direction: column; }
+  .logo { font-family: Yellowtail; font-size: calc(var(--u) * .78); color: #F2C14E; line-height: 1; text-shadow: 0 2px 0 #4A2C17; }
+  .kicker { margin-top: calc(var(--u) * .55); font-family: Mono; font-size: calc(var(--u) * .22); letter-spacing: .24em; text-transform: uppercase; color: #C9B08C; }
+  h1 { margin-top: calc(var(--u) * .18); font-family: Bebas; font-weight: 400; font-size: calc(var(--u) * 1.5); line-height: .9; letter-spacing: .01em; color: #FFF3DC; }
+  h1 em { font-style: normal; color: #E8762C; }
+  .joke { margin-top: calc(var(--u) * .16); font-family: Yellowtail; font-size: calc(var(--u) * .5); color: #F2C14E; transform: rotate(-3deg); transform-origin: left; }
+  .line { margin-top: auto; font-size: calc(var(--u) * .27); line-height: 1.4; font-weight: 500; color: #E9DCC0; max-width: 30em; }
+  .url { position: absolute; left: var(--pad); bottom: calc(var(--u) * .4); font-family: Mono; font-size: calc(var(--u) * .2); letter-spacing: .12em; color: #C9B08C; }
+
+  /* Three phones, one per look, fanned like records in a crate. */
+  .devices { position: absolute; right: calc(var(--pad) * .85); top: calc(var(--u) * .8); height: calc(var(--u) * 7.05); display: flex; align-items: flex-start; }
+  .card { width: calc(var(--u) * 3.25); height: 100%; border-radius: calc(var(--u) * .22); overflow: hidden; background-size: 100% auto; background-position: top center;
+          box-shadow: 0 0 0 3px #D9D4CB, 0 calc(var(--u) * .25) calc(var(--u) * .5) rgba(0,0,0,.55); }
+  .card + .card { margin-left: calc(var(--u) * -.85); }
+  .card.dash   { background-image: url(../screens/dash-phone.jpg);   transform: rotate(-5deg) translateY(calc(var(--u) * .35)); }
+  .card.tv     { background-image: url(../screens/tv-phone.jpg);     transform: translateY(calc(var(--u) * -.05)); z-index: 2; }
+  .card.pocket { background-image: url(../screens/pocket-phone.jpg); transform: rotate(5deg) translateY(calc(var(--u) * .35)); z-index: 1; }
+</style>
+</head>
+<body>
+  <div class="stripes"><i></i><i></i><i></i><i></i></div>
+  <div class="words">
+    <div class="logo">Hi-Fi Arcade</div>
+    <div class="kicker">Four games &middot; Three looks</div>
+    <h1>Bring back<br>the <em>70s.</em></h1>
+    <div class="joke">Flares optional.</div>
+    <p class="line">Retro arcade games in a car dash, a woodgrain TV and a pocket handheld. Free, in your browser, on any screen.</p>
+  </div>
+  <div class="url">shazmoghaddam.github.io/hifi-arcade</div>
+  <div class="devices">
+    <div class="card dash"></div>
+    <div class="card tv"></div>
+    <div class="card pocket"></div>
+  </div>
+</body>
+</html>
