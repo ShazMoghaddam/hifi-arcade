@@ -135,7 +135,7 @@ export function createTvLook(ctx) {
       sound.clunk();
       const id = stationOn(knob.channel);
       if (id) {
-        announce(`${nameOf(id)} is coming soon. Lane Runner is on channel 2, Brick Burst on 4 and Moon Hop on 7.`);
+        announce(`${nameOf(id)} has no game to start. The games are on channels 2, 4, 7 and 9.`);
         return;
       }
       // Static: click round to the next game, as you would on a real set.

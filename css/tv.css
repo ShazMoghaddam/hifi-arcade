@@ -239,6 +239,16 @@ body.theme-tv {
 }
 .tv-start:active { transform: translateY(3px); box-shadow: 0 1px 0 #8A6A14; }
 
+/* Share: a cream bar under the controls, shown after a game */
+.tv-share {
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 44px; padding: 0 var(--sp-4);
+  border: 0; border-radius: 22px; cursor: pointer;
+  background: linear-gradient(180deg, var(--cream), #E2D5B8); box-shadow: 0 3px 0 #8A7A5A; color: #2A1A0E;
+  font-family: var(--futura); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+}
+.tv-share svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tv-share:active { transform: translateY(2px); box-shadow: 0 1px 0 #8A7A5A; }
+
 /* Woven avocado cloth over the speaker */
 .tv-grille {
   flex: 1; min-height: 32px; border-radius: 10px;
@@ -335,7 +345,8 @@ body.theme-tv {
   .tv-crt { padding: 7px; border-radius: 26px / 22px; }
   .tv-crt .screen, .tv-crt-fx { border-radius: 19px / 15px; }
   .tv-crt-fx { inset: 7px; }
-  .tv-panel { display: grid; grid-template-areas: "counters" "controls" "knobs"; gap: var(--sp-3); }
+  .tv-panel { display: grid; grid-template-areas: "counters" "controls" "share" "knobs"; gap: var(--sp-3); }
+  .tv-share { grid-area: share; }
   .tv-slot, .tv-toggles, .tv-volume { display: none; }
   .tv-counters { grid-area: counters; flex-direction: row; justify-content: center; gap: var(--sp-4); }
   .tv-counter .tv-label { color: #1E1711; }

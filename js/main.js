@@ -10,10 +10,15 @@ import { createInput } from "./engine/input.js";
 import { createLaneRunner } from "./games/lane-runner.js";
 import { createBrickBurst } from "./games/brick-burst.js";
 import { createMoonHop } from "./games/moon-hop.js";
+import { createChopper } from "./games/chopper.js";
 import { createDashLook } from "./looks/dash.js";
 import { createTvLook } from "./looks/tv.js";
 import { createPocketLook } from "./looks/pocket.js";
-import { nameOf } from "./tv/channels.js";
+import { nameOf, channelFor } from "./tv/channels.js";
+import { STATIONS } from "./dash/stations.js";
+import { GAME_IDS } from "./storage.js";
+import { drawCard, shareCard, cardDate } from "./share/card.js";
+import { LAP_METRES } from "./games/lane-runner.js";
 import { registerOffline, setupInstall, createWakeLock } from "./install.js";
 
 registerOffline();
@@ -46,10 +51,11 @@ function saveBest(id, best) {
 
 function commonEvents(id) {
   return {
-    pause() { sound.setThrust(false); announce("Paused."); tell("pause"); },
-    resume() { announce("Carry on."); tell("resume"); },
+    pause() { sound.setThrust(false); sound.setRotor("off"); announce("Paused."); tell("pause"); },
+    resume() { if (id === "chopper") sound.setRotor("on"); announce("Carry on."); tell("resume"); },
     level({ level }) { sound.levelUp(); announce(`Level ${level}.`); tell("level", { level }); },
     over({ score, best, newBest }) {
+      sound.setRotor("off");
       tell("over", { id, score, best, newBest });
       if (newBest) {
         saveBest(id, best);
@@ -115,6 +121,22 @@ const games = {
       },
     },
   }),
+  chopper: createChopper({
+    best: settings.best.chopper ?? 0,
+    events: {
+      ...commonEvents("chopper"),
+      start() { sound.start(); sound.setRotor("on"); announce("Take off. Hold to climb, let go to sink, and dodge the missiles."); },
+      climb({ on }) { sound.setRotor(on ? "climb" : "on"); },
+      dodge() { sound.dodge(); },
+      crash({ lives }) {
+        sound.crash();
+        if (settings.shake && !reduceMotion()) navigator.vibrate?.(90);
+        if (lives > 0) announce(lives === 1 ? "Hit. Last life." : `Hit. ${lives} lives left.`);
+      },
+      fuel({ lives }) { sound.fuel(); announce(`Fuel. ${lives} lives.`); },
+      bonus() { sound.fuel(); },
+    },
+  }),
 };
 
 /** What the Start button says right now, for the game on screen. */
@@ -122,7 +144,7 @@ function startLabel(id) {
   const game = games[id];
   if (!game) return "Start";
   const st = game.state;
-  if (game.holdsStart) return "Thrust";
+  if (game.holdsStart) return id === "chopper" ? "Climb" : "Thrust";
   if (st.mode === "playing") return st.served === false ? "Launch" : "Pause";
   return { ready: "Start", paused: "Resume", over: "Again" }[st.mode] ?? "Start";
 }
@@ -133,18 +155,64 @@ let shownMode = "";
 const screen = createScreen($("#screen"), {
   games,
   input,
-  drawOptions: () => ({ shake: settings.shake, flash: settings.flash }),
+  // The handheld shows the score on its LCD strip, so games don't draw it on its screen too.
+  drawOptions: () => ({ shake: settings.shake, flash: settings.flash, score: settings.look !== "pocket" }),
   onFrame() {
     const id = screen.station;
     const game = games[id] ?? null;
     look?.frame(id, game);
-    const mode = game?.state.mode ?? "none";
+    const mode = `${id}:${game?.state.mode ?? "none"}`;
     if (mode !== shownMode) {
       shownMode = mode;
-      wakeLock.set(mode === "playing");
+      wakeLock.set(game?.state.mode === "playing");
+      // Share appears once a game is over
+      const canShare = game?.state.mode === "over";
+      for (const btn of $$("[data-share]")) btn.hidden = !canShare;
     }
   },
 });
+
+// ---------- The score card ----------
+/** A line of stats for the card, for each game. */
+function statsFor(id, st) {
+  if (id === "lane-runner") return [["LAP", Math.floor(st.distance / LAP_METRES) + 1], ["LEVEL", st.level]];
+  if (id === "chopper") return [["DISTANCE", `${Math.floor(st.distance)} M`], ["LEVEL", st.level]];
+  return [["LEVEL", st.level]];
+}
+
+/** Where the game was played, in the look's own terms: FM 88.1, CHANNEL 2 or GAME 1. */
+function placeFor(look, id) {
+  if (look === "tv") return `CHANNEL ${channelFor(id)}`;
+  if (look === "pocket") return `GAME ${GAME_IDS.indexOf(id) + 1}`;
+  return `FM ${STATIONS.find((s) => s.id === id)?.freq.toFixed(1)}`;
+}
+
+let sharing = false;
+for (const btn of $$("[data-share]")) {
+  btn.addEventListener("click", async () => {
+    const id = screen.station;
+    const game = games[id];
+    if (!game || game.state.mode !== "over" || sharing) return;
+    sharing = true;
+    sound.clunk();
+    const st = game.state;
+    const name = nameOf(id);
+    try {
+      const canvas = await drawCard({
+        look: settings.look, name, place: placeFor(settings.look, id), score: st.score,
+        newBest: st.newBest, stats: statsFor(id, st), date: cardDate(),
+      });
+      const result = await shareCard(canvas, {
+        filename: `hi-fi-arcade-${id}-${st.score}.png`,
+        title: "Hi-Fi Arcade",
+        text: `I scored ${st.score} on ${name} in Hi-Fi Arcade. https://shazmoghaddam.github.io/hifi-arcade/`,
+      });
+      announce(result === "saved" ? "Score card saved." : result === "shared" ? "Score card shared." : "Sharing cancelled.");
+    } finally {
+      sharing = false;
+    }
+  });
+}
 
 // ---------- Settings: every switch, knob and checkbox in every look stays in step ----------
 function apply(patch) {
@@ -223,12 +291,13 @@ for (const btn of $$("[data-action], [data-hold]")) {
 
 // Tap the screen: the left half moves left and the right half moves right (held for as long as
 // your finger is down), and a tap on a title or game-over card starts a game. In Moon Hop the
-// middle third holds the thruster.
+// middle third holds the thruster; in Chopper a finger anywhere on the screen climbs.
 $("#screen").addEventListener("pointerdown", (e) => {
   const game = games[screen.station];
   if (!game || game.state.mode !== "playing") return press("start");
   const r = e.currentTarget.getBoundingClientRect();
   const across = (e.clientX - r.left) / r.width;
+  if (game.screenClimbs) return holdUntilRelease(e.currentTarget, e.pointerId, "thrust");
   if (game.holdsStart && across > 1 / 3 && across < 2 / 3) return holdUntilRelease(e.currentTarget, e.pointerId, "thrust");
   const dir = across < 0.5 ? "left" : "right";
   press(dir);

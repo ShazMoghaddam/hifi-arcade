@@ -290,6 +290,13 @@ body.theme-dash {
   color: var(--alloy-ink); font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
 }
 .start-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--chrome-lo); }
+/* Share: a small chrome push button, shown after a game */
+.steer-share {
+  width: 52px; height: 52px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+  background: linear-gradient(180deg, #F6F3EC, #A49E94); box-shadow: 0 4px 0 var(--chrome-lo);
+}
+.steer-share svg { width: 22px; height: 22px; fill: none; stroke: var(--alloy-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.steer-share:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--chrome-lo); }
 
 .rockers { display: flex; gap: var(--sp-5); }
 .rocker { display: flex; flex-direction: column; align-items: center; gap: var(--label-gap); min-width: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -306,9 +313,8 @@ body.theme-dash {
   background: radial-gradient(circle at 40% 35%, #4A423A, #1A1512);
   box-shadow: 0 0 0 3px var(--chrome-end), 0 6px 10px rgba(0, 0, 0, 0.5);
 }
+.look-knob { transform: rotate(var(--look-turn, -40deg)); transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .look-knob .knob-mark { top: var(--sp-1); height: 18px; }
-.look-knob.is-wiggle { animation: wiggle 0.4s ease; }
-@keyframes wiggle { 30% { transform: rotate(22deg); } 60% { transform: rotate(-6deg); } }
 .look-stops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--fascia-muted); }
 .look-stops .is-on { color: var(--amber); }
 .look-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--fascia-muted); }
@@ -385,6 +391,11 @@ body.theme-dash {
 }
 .gb-close { width: 100%; margin-top: var(--sp-4); background: linear-gradient(180deg, #FFC46B, #E8762C); }
 
+/* The narrowest phones: slightly smaller steering wheels, so Share fits beside Start */
+@media (max-width: 380px) {
+  .steer-btn { width: 72px; height: 72px; }
+}
+
 /* ---------- Tablets and small laptops ---------- */
 @media (max-width: 1100px) {
   .binnacle { grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr) minmax(0, 0.55fr); }
@@ -430,7 +441,10 @@ body.theme-dash {
   .preset-name { display: none; }
   .preset-short { display: block; font-size: 9px; letter-spacing: 1px; }
   .console { justify-content: center; gap: var(--sp-5); }
-  .steer { justify-content: space-between; padding-inline: var(--sp-4); }
+  /* Space-between spreads the buttons; the small gap only matters when Share joins the row */
+  .steer { justify-content: space-between; gap: var(--sp-2); padding-inline: var(--sp-4); }
+  .steer .start-btn { padding-inline: var(--sp-4); }
+  .steer-share { width: 48px; height: 48px; }
   .rockers { gap: var(--sp-4); }
 }
 

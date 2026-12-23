@@ -131,8 +131,32 @@ export function createDashLook(ctx) {
     announce("Trip reset.");
   });
 
-  // The Look knob clicks round to the next look.
-  $("#look").addEventListener("click", () => { sound.detent(); ctx.switchLook("tv"); });
+  // The Look knob clicks round Dash, TV and Pocket, a stop per click. Once you stop turning it,
+  // the look changes to the stop it's pointing at (turn it back to Dash to stay put).
+  const LOOKS = ["dash", "tv", "pocket"];
+  const LOOK_NAMES = { dash: "Dash", tv: "TV", pocket: "Pocket" };
+  const lookKnob = $("#look");
+  const lookStops = $$(".look-stops li");
+  let lookStep = 0;
+  let lookTimer = 0;
+  function showLookStep() {
+    lookKnob.style.setProperty("--look-turn", `${[-40, 0, 40][lookStep]}deg`);
+    lookStops.forEach((li, i) => li.classList.toggle("is-on", i === lookStep));
+    $(".visually-hidden", lookKnob).textContent = `Look: ${LOOK_NAMES[LOOKS[lookStep]]}. Press to turn to the next look.`;
+  }
+  lookKnob.addEventListener("click", () => {
+    sound.detent();
+    lookStep = (lookStep + 1) % LOOKS.length;
+    showLookStep();
+    announce(`Look: ${LOOK_NAMES[LOOKS[lookStep]]}.`);
+    clearTimeout(lookTimer);
+    lookTimer = setTimeout(() => {
+      const target = LOOKS[lookStep];
+      lookStep = 0;
+      if (target !== "dash") ctx.switchLook(target);
+      showLookStep();
+    }, 900);
+  });
 
   let flashTimer = 0;
   function flashReadout(text) {
@@ -224,8 +248,8 @@ export function createDashLook(ctx) {
 
     notOnAir() {
       sound.clunk();
-      flashReadout("Game coming soon");
-      announce("No game on this station yet. Lane Runner is on 88.1, Brick Burst on 94.6 and Moon Hop on 101.3.");
+      flashReadout("No game here");
+      announce("No game on this station. The games are on 88.1, 94.6, 101.3 and 107.9.");
     },
 
     on(name, detail) {

@@ -70,6 +70,7 @@
     <div class="steer" role="group" aria-label="Game controls">
       <button class="steer-btn" id="steer-left" type="button" aria-label="Left" data-action="left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button>
       <button class="start-btn" id="start" type="button" data-action="start">Start</button>
+      <button class="steer-share" type="button" data-share hidden aria-label="Share your score card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>
       <button class="steer-btn" id="steer-right" type="button" aria-label="Right" data-action="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
     </div>
 
@@ -111,7 +112,7 @@
       </div>
 
       <div class="look">
-        <button class="look-knob" id="look" type="button" aria-describedby="look-note"><span class="knob-mark" aria-hidden="true"></span><span class="visually-hidden">Look: Dash. Turn to switch to the woodgrain TV.</span></button>
+        <button class="look-knob" id="look" type="button" aria-describedby="look-note"><span class="knob-mark" aria-hidden="true"></span><span class="visually-hidden">Look: Dash. Press to turn to the next look.</span></button>
         <ul class="look-stops" aria-hidden="true"><li class="is-on">Dash</li><li>TV</li><li>Pocket</li></ul>
         <span class="look-label" id="look-note">Look</span>
       </div>
@@ -176,6 +177,8 @@
             <button class="tv-move" type="button" aria-label="Right" data-action="right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
           </div>
 
+          <button class="tv-share" type="button" data-share hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>Share score card</span></button>
+
           <div class="tv-grille" aria-hidden="true"></div>
         </div>
       </div>
@@ -230,6 +233,7 @@
       <div class="pocket-pills">
         <button class="pocket-pill" id="pocket-game" type="button"><span class="pocket-pill-cap" aria-hidden="true"></span><span class="pocket-label" aria-hidden="true">Game</span></button>
         <button class="pocket-pill" type="button" data-action="start" data-no-hold aria-label="Start and pause"><span class="pocket-pill-cap" aria-hidden="true"></span><span class="pocket-label" aria-hidden="true">Start</span></button>
+        <button class="pocket-pill pocket-share" type="button" data-share hidden aria-label="Share your score card"><span class="pocket-pill-cap" aria-hidden="true"></span><span class="pocket-label" aria-hidden="true">Share</span></button>
       </div>
 
       <div class="pocket-grille" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -325,6 +329,8 @@
           <li data-panel-for="dash">Pick a game: press a preset button, or drag the dial. Focus the dial and use the arrow keys to tune. The Tune knob seeks to the next station, and some stations aren't on a preset.</li>
           <li data-panel-for="tv" hidden>Pick a game: tap the channel knob to click round to the next game, or drag it. Focus it and use the arrow keys to change channel. One channel hides a secret.</li>
           <li data-panel-for="pocket" hidden>Pick a game: press GAME, and the marker under the screen moves along. A starts, launches and thrusts; B and Start pause.</li>
+          <li>Chopper: hold to climb and let go to sink, with the up arrow, A, D-pad up, the centre button, or a finger anywhere on the screen.</li>
+          <li>After a game, Share makes a picture of your score in the look you played in. Nothing is uploaded.</li>
           <li>Opening this panel, switching tabs or changing the game pauses it.</li>
         </ul>
       </section>
