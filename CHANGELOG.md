@@ -2,6 +2,28 @@
 
 All notable changes to Hi-Fi Arcade are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## v1.0.0 (2026-12-23)
+
+**Launch: Chopper, and the shareable score card.** All four games, in all three looks.
+
+- **Chopper:** fly a helicopter through a cave that narrows as you go, on 107.9 FM, TV channel 9 and the
+  handheld's game 4. Hold to climb, let go to sink, and dodge the missiles. Three lives, fuel cans that give one
+  back, and six levels that narrow the cave and speed it up. The cave never bends faster than you can climb or sink.
+- **The score card:** after any game, Share makes a 1080 by 1350 picture of your score in the look you played in:
+  rolling drums for the car, split-flap for the TV, LCD digits for the handheld. A phone's share sheet opens; on a
+  computer the picture is saved. It's drawn on your device, and nothing is uploaded.
+- **The Look knob** in the car now clicks through Dash, TV and Pocket, and the look changes when you stop turning.
+- **Climb anywhere:** in Chopper, a finger anywhere on the screen climbs; the centre button reads Climb while you fly.
+- **Sound:** Chopper's rotor whups faster as you climb, and a whoosh as each missile flies past.
+- **Polish:** the handheld no longer shows the score twice (the LCD strip has it); the handheld's speaker slots sit
+  clear of the stripes; messages for stations and channels without a game now point to all four games.
+- **Narrow phones:** on phones down to 360 px wide, the car's steering row fits with Share beside Start.
+- **A safety net:** a new test checks every script in the app parses, so a typo in any file is caught before it
+  can stop the app loading.
+- **Checks:** Chopper's rules are tested, including a pilot that flies ten caves for two minutes each without
+  touching a wall. Every screen in all three looks, including game over with Share, passes axe-core against WCAG 2.2
+  AA with no issues, on desktop and on phones.
+
 ## v0.4.0 (2026-12-23)
 
 **Moon Hop, and the pocket handheld.** The third game, and the third and last look.

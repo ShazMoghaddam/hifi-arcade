@@ -233,7 +233,7 @@ export function createMoonHop({ rng = Math.random, best = 0, events = {} } = {})
   }
 
   // Comfort: with flashing off in the settings, blinking text holds steady and the flame stays still.
-  function draw(g, { flash = true } = {}) {
+  function draw(g, { flash = true, score = true } = {}) {
     const on = (rate) => !flash || blink(s.clock, rate);
     drawGround(g);
 
@@ -265,7 +265,7 @@ export function createMoonHop({ rng = Math.random, best = 0, events = {} } = {})
     }
 
     // The strip along the top: score, fuel and landers left
-    text(g, String(s.score).padStart(4, "0"), 6, 4);
+    if (score) text(g, String(s.score).padStart(4, "0"), 6, 4);
     text(g, "FUEL", 62, 4, { colour: COLOURS.mustard });
     g.strokeStyle = COLOURS.amberDim;
     g.lineWidth = 1;

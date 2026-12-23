@@ -1,7 +1,7 @@
 // The game screen: a small canvas (320 by 200) scaled up in whole pixels, so everything stays
 // crisp. It is shared by every look: the dash's radio and the TV's channel knob both tell it which
-// station is on and how clear it is. Games play when the signal is clear; games still to come
-// show title cards, and a weak signal is mixed with static.
+// station is on and how clear it is. Games play when the signal is clear; the hidden credits
+// station has its own card, and a weak signal is mixed with static.
 import { W, H, COLOURS, text, blink } from "./draw.js";
 
 const STEP = 1 / 60; // the game rules always move in fixed 60th-of-a-second steps
@@ -21,28 +21,10 @@ export function createScreen(canvas, { games = {}, input, onFrame, drawOptions =
   let spare = 0;
 
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // With flashing switched off in the glovebox, blinking parts of the title cards hold steady.
+  // With flashing switched off in the settings, blinking parts of the cards hold steady.
   const pulse = (t) => drawOptions().flash === false || blink(t);
 
   const cards = {
-    chopper() {
-      const cy = 90 + Math.sin(clock * 2) * 14;
-      g.fillStyle = COLOURS.amberSoft;
-      g.fillRect(120, cy, 40, 14);
-      g.fillRect(100, cy + 4, 24, 4);
-      g.fillRect(96, cy, 4, 10);
-      g.fillRect(138, cy - 6, 3, 6);
-      const blade = pulse(clock * 8) ? 40 : 24;
-      g.fillRect(140 - blade, cy - 8, blade * 2, 2);
-      g.fillRect(118, cy + 18, 44, 2);
-      const mx = W - ((clock * 120) % (W + 60));
-      g.fillStyle = COLOURS.orange;
-      g.fillRect(mx, cy + 40, 18, 4);
-      g.fillStyle = COLOURS.amberDim;
-      g.fillRect(mx + 18, cy + 41, 10, 2);
-      text(g, "CHOPPER", 8, 6);
-      if (pulse(clock)) text(g, "COMING SOON", W / 2, 160, { size: 18, align: "center" });
-    },
     "night-owl"() {
       const lines = ["YOU FOUND", "NIGHT OWL FM", "", "HI-FI ARCADE", "MADE BY SHAZ MOGHADDAM", "LONDON, 2026", "", "THANKS FOR", "TUNING IN"];
       const y0 = H - ((clock * 18) % (H + lines.length * 18));
@@ -97,7 +79,7 @@ export function createScreen(canvas, { games = {}, input, onFrame, drawOptions =
     staticNoise((1 - strength) * 0.85);
     onFrame?.(dt);
 
-    // With Reduce Motion on, title cards and static hold still; a game always keeps running.
+    // With Reduce Motion on, the credits and static hold still; a game always keeps running.
     const keepGoing = on && !document.hidden && (!reduceMotion() || Boolean(tunedGame()));
     raf = keepGoing ? requestAnimationFrame(frame) : 0;
   }

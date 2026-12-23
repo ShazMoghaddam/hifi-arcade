@@ -5,7 +5,7 @@
 [![Checks](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml/badge.svg)](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-E8762C.svg)](LICENSE)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-E3B23C.svg)
-![Status](https://img.shields.io/badge/status-three%20games%2C%20three%20looks-8A5A34.svg)
+![Version](https://img.shields.io/badge/version-1.0.0-8A5A34.svg)
 
 **[Open Hi-Fi Arcade](https://shazmoghaddam.github.io/hifi-arcade/)**
 
@@ -14,9 +14,9 @@ TV and a pocket handheld. The code is modern, but everything you see feels of it
 layout, the colours and the sound. In the car you pick a game by tuning the FM radio; on the TV, by turning the
 channel knob; on the handheld, with the GAME button.
 
-> **Status: v0.4.0, three games and all three looks.** Play Lane Runner, Brick Burst and Moon Hop in the Night
-> drive car dash, the Avocado den TV or the Sunset stripe pocket handheld, and switch between them mid-game. Chopper
-> shows a title card until it arrives. Follow along in the [changelog](CHANGELOG.md).
+> **v1.0.0: four games, three looks.** Play Lane Runner, Brick Burst, Moon Hop and Chopper in the Night drive car
+> dash, the Avocado den TV or the Sunset stripe pocket handheld, switch looks mid-game, and share your score as a
+> card in the look you played in. See the [changelog](CHANGELOG.md) for how it was built, one release at a time.
 
 ## Install it like an app
 
@@ -83,6 +83,30 @@ Hold the up arrow, the handheld's A button or D-pad up, or the centre button in 
 **Thrust** while you fly). On a touch screen you can also hold the middle of the screen to thrust, and either side to
 drift. A test flies an autopilot onto 30 different grounds, to prove every ground can be landed on.
 
+### Chopper: 107.9 FM, channel 9
+
+Fly a helicopter through a cave that narrows as you go, and dodge the missiles. Hold to climb, let go to sink.
+
+| | |
+|---|---|
+| **Goal** | Fly as far as you can. A point for every metre, 25 for every missile that flies past, and 100 for a fuel can when your tank is full. |
+| **Lives** | Three. Hitting the roof, the floor or a missile costs one; you flash for a moment and the cave can't hurt you while you recover. A green fuel can gives one back. |
+| **The cave** | Its gap narrows from 150 to about 90 pixels over six levels, and it scrolls faster each level. |
+| **Fairness** | The cave never bends faster than the helicopter can climb or sink, and missiles always fly inside the gap. A test flies ten caves for two minutes each without touching a wall. |
+
+Hold the up arrow, A, D-pad up, the centre button (it reads **Climb** while you fly), or a finger anywhere on the
+screen.
+
+## Share your score
+
+After any game, a **Share** button appears. It makes a 1080 by 1350 picture of your score in the style of the look
+you played in: rolling drums on dark vinyl for the car, split-flap counters on walnut for the TV, and LCD digits on
+cream for the handheld. Each card shows the game, the station or channel, a line of stats, a "New best" badge when
+you beat your best, the date and the address.
+
+On a phone, Share opens your phone's own share sheet; on a computer, the picture is saved as a file. The card is
+drawn on your device and nothing is uploaded.
+
 ## The dashboard: Night drive
 
 A 70s dashboard at night, glowing amber. Everything on it works.
@@ -101,7 +125,7 @@ buttons on touch screens. All of it is drawn in CSS, so there are no image files
 | **Tape counters** | Score and best score on rolling counter drums. |
 | **Warning lamps** | Blue: beating your best. Green: lap complete. Amber: paused. Red: last life. |
 | **Rocker switches** | Sound, screen glow and scanlines, and the lights. Lights off gives the day look: sunlit vinyl and cream dials. |
-| **Look knob** | Click it to switch to the TV. Your game comes with you, paused. The handheld is in the glovebox's Look section. |
+| **Look knob** | Click it through Dash, TV and Pocket, a stop per click; the look changes when you stop turning. Your game comes with you, paused. |
 | **Odometer and trip** | The odometer counts every kilometre you've ever driven, saved on your device. The trip counts this session. |
 | **Glovebox** | Settings, looks, the trip reset, controls and credits, in a glovebox that drops open. |
 
@@ -185,7 +209,7 @@ Every game needs one or two inputs, so it plays the same with keys, touch or a g
 | 88.1 | 2 | **Lane Runner** (playable) | Steer between lanes and dodge oncoming cars |
 | 94.6 | 4 | **Brick Burst** (playable) | Bounce the ball and clear the wall |
 | 101.3 | 7 | **Moon Hop** (playable) | Thrust gently and land on the pad before the fuel runs out |
-| 107.9 | 9 | **Chopper** | Fly a helicopter and dodge incoming missiles |
+| 107.9 | 9 | **Chopper** (playable) | Fly a helicopter through a narrowing cave and dodge the missiles |
 
 ### Build stages
 
@@ -201,8 +225,9 @@ Design comes first: each look is designed and signed off before it's built.
 | | Woodgrain TV design round: "Avocado den", signed off |
 | v0.3.0 | Brick Burst and the woodgrain TV look |
 | | Pocket handheld design round: "Sunset stripe", signed off |
-| v0.4.0 | Moon Hop and the pocket handheld look (this release) |
-| v1.0.0 | Chopper, a shareable high-score card, and launch |
+| v0.4.0 | Moon Hop and the pocket handheld look |
+| | Score card design round: one card per look, signed off |
+| v1.0.0 | Chopper, the shareable score card, and launch (this release) |
 
 ## Built to work for everyone
 
@@ -245,8 +270,9 @@ js/looks/               one file per look (dash.js, tv.js, pocket.js), each plug
 js/dash/                the car's gauges, drum counters, tuner and stations
 js/tv/                  the TV's channels, channel knob and split-flap counters
 js/pocket/              the handheld's LCD digits
+js/share/               the score card, drawn on the device, and sharing it
 js/engine/              the game screen, input from every device, and drawing helpers
-js/games/               one file per game (lane-runner.js, brick-burst.js, moon-hop.js)
+js/games/               one file per game (lane-runner.js, brick-burst.js, moon-hop.js, chopper.js)
 assets/fonts/           self-hosted fonts and their licences
 tests/                  checks run by npm test and CI
 ```
@@ -269,6 +295,8 @@ avocado surround, chrome rim and tube all curve in parallel.
 | Launch the ball (Brick Burst) | Space | The Launch button, or A on the handheld | A |
 | Steer, move the paddle, drift | Left and right arrows (hold to keep moving) | The arrow buttons or D-pad, or touch and hold either side of the screen | D-pad or left stick |
 | Thrust (Moon Hop) | Hold the up arrow | Hold Thrust, A or D-pad up, or the middle of the screen | Hold A, D-pad up or stick up |
+| Climb (Chopper) | Hold the up arrow | Hold Climb, A or D-pad up, or anywhere on the screen | Hold A, D-pad up or stick up |
+| Share your score | Tab to Share after a game, then Enter | Press Share | |
 | Pick a game on the handheld | Tab to GAME, then Enter | Press GAME | |
 | Tune the radio | Focus the dial, then arrows, Page Up and Page Down | Drag or scroll the dial | |
 | Change channel | Focus the knob, then arrows, Home, End and Page Up | Tap the knob for the next game, or drag it | |

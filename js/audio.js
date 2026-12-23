@@ -13,6 +13,8 @@ let enabled = true;
 let speakerHp = null;
 let speakerPeak = null;
 let thrustGain = null;
+let rotorGain = null;
+let rotorRate = null;
 let piezo = false;
 
 function noise(seconds = 2) {
@@ -123,6 +125,28 @@ export const sound = {
     thrustGain.gain.value = 0;
     jet.connect(jetFilter).connect(thrustGain).connect(master);
     jet.start();
+
+    // Chopper's rotor: low noise chopped by a fast wobble, the "whup-whup" of the blades.
+    const blades = ctx.createBufferSource();
+    blades.buffer = noiseBuffer;
+    blades.loop = true;
+    const bladeFilter = ctx.createBiquadFilter();
+    bladeFilter.type = "lowpass";
+    bladeFilter.frequency.value = 420;
+    const chop = ctx.createGain();
+    chop.gain.value = 0.5;
+    const wobble = ctx.createOscillator();
+    wobble.type = "square";
+    wobble.frequency.value = 11;
+    rotorRate = wobble.frequency;
+    const chopDepth = ctx.createGain();
+    chopDepth.gain.value = 0.5;
+    wobble.connect(chopDepth).connect(chop.gain);
+    rotorGain = ctx.createGain();
+    rotorGain.gain.value = 0;
+    blades.connect(bladeFilter).connect(chop).connect(rotorGain).connect(master);
+    blades.start();
+    wobble.start();
     return ctx.resume();
   },
 
@@ -214,6 +238,15 @@ export const sound = {
     if (soft) [988, 1175, 1319, 1568].forEach((f, i) => tone({ freq: f, type: "square", peak: 0.045, release: 0.06, at: 0.3 + i * 0.07 }));
   },
   empty() { tone({ freq: 220, type: "square", peak: 0.05, release: 0.25, glideTo: 110 }); },
+
+  // ---------- Chopper ----------
+  /** The rotor: off, turning, or working harder while you climb. */
+  setRotor(state) {
+    if (!rotorGain) return;
+    rotorGain.gain.setTargetAtTime(state === "off" ? 0 : state === "climb" ? 0.14 : 0.09, ctx.currentTime, 0.08);
+    rotorRate.setTargetAtTime(state === "climb" ? 15 : 11, ctx.currentTime, 0.15);
+  },
+  dodge() { burst({ freq: 1800, q: 0.8, peak: 0.07, attack: 0.02, release: 0.18 }); },
 
   // ---------- The handheld ----------
   /** The power slide clicks, then a three-note jingle from the piezo. */

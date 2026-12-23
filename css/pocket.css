@@ -197,7 +197,7 @@ body.theme-pocket {
 .pocket-pill:active .pocket-pill-cap { transform: rotate(-22deg) translateY(2px); box-shadow: 0 1px 0 var(--rubber-lo); }
 
 /* Speaker slots and the three stripes */
-.pocket-grille { position: absolute; right: 70px; bottom: 74px; display: flex; gap: 9px; transform: rotate(-22deg); pointer-events: none; }
+.pocket-grille { position: absolute; right: 70px; bottom: 86px; display: flex; gap: 9px; transform: rotate(-22deg); pointer-events: none; }
 .pocket-grille span { width: 8px; height: 56px; border-radius: 4px; background: var(--bezel); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7); }
 .pocket-stripes { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
 .pocket-stripes span { height: 10px; background: var(--stripe-1); }

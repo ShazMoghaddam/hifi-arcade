@@ -105,7 +105,7 @@ export function createPocketLook(ctx) {
 
     notOnAir() {
       sound.beep();
-      announce(`${nameOf(current())} is coming soon. Press GAME for another game.`);
+      announce(`${nameOf(current())} has no game to start. Press GAME for another game.`);
     },
 
     on() {},

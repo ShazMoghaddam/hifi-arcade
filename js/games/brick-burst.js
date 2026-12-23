@@ -227,7 +227,8 @@ export function createBrickBurst({ best = 0, events = {} } = {}) {
 
   // ---------- Drawing ----------
   // Comfort: with flashing off in the settings, blinking text holds steady and bricks don't flash.
-  function draw(g, { flash = true } = {}) {
+  // With score off (the handheld shows its own), the score isn't drawn on screen.
+  function draw(g, { flash = true, score = true } = {}) {
     const on = (rate) => !flash || blink(s.clock, rate);
 
     // Side walls and the ceiling
@@ -261,7 +262,7 @@ export function createBrickBurst({ best = 0, events = {} } = {}) {
         g.fillStyle = "#FFF4DC";
         g.fillRect(Math.round(s.ball.x), Math.round(s.ball.y), BALL, BALL);
       }
-      text(g, String(s.score).padStart(4, "0"), FIELD.left, 4);
+      if (score) text(g, String(s.score).padStart(4, "0"), FIELD.left, 4);
       text(g, `LEVEL ${s.level}`, W / 2, 4, { align: "center", colour: COLOURS.mustard });
       // One small block per ball left, in the top-right corner
       for (let i = 0; i < s.lives; i++) { g.fillStyle = COLOURS.amberSoft; g.fillRect(FIELD.right - 8 - i * 10, 8, 6, 6); }
