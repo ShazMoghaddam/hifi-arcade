@@ -2,6 +2,21 @@
 
 All notable changes to Hi-Fi Arcade are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## v0.2.0 (2026-12-23)
+
+**Install it like an app, and play offline.**
+
+- **Installable:** a name, a full-screen display and a new app icon (a chrome-ringed gauge with the Hi-Fi script).
+  Add it to your home screen from Safari's Share menu, Chrome's menu, or the glovebox's new Install button.
+- **Offline play:** after your first visit every file is saved on your device. Each release saves its files under
+  its own version and clears out the old ones. A test checks the saved file list against the repo.
+- **Screen stays awake** while you're playing, and sleeps again when you pause or stop.
+- **Comfort switches:** screen shake (and vibration on a crash, on Android) and flashing each have their own switch
+  in the glovebox. With flashing off, text holds steady and the car dims instead of blinking after a crash.
+- **Accessibility audit:** every screen passes axe-core against WCAG 2.2 AA with no issues. The ignition screen is
+  now a named region, and the skip link is a full 44 px tall.
+- **Favicon:** redrawn as the new gauge icon.
+
 ## v0.1.0 (2026-12-23)
 
 **Lane Runner is playable.** The first game is on 88.1, and the whole dashboard plays along.

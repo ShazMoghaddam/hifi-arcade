@@ -5,7 +5,7 @@
 [![Checks](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml/badge.svg)](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-E8762C.svg)](LICENSE)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-E3B23C.svg)
-![Status](https://img.shields.io/badge/status-first%20game%20playable-8A5A34.svg)
+![Status](https://img.shields.io/badge/status-installable%20%26%20offline-8A5A34.svg)
 
 **[Open Hi-Fi Arcade](https://shazmoghaddam.github.io/hifi-arcade/)**
 
@@ -13,8 +13,23 @@ Hi-Fi Arcade is a set of small, Atari-style games that live inside retro devices
 TV and a pocket handheld. The code is modern, but everything you see feels of its era: the device, the fonts, the
 layout, the colours and the sound. You pick a game by tuning an FM dial, where every station is a game.
 
-> **Status: v0.1.0, the first game is playable.** Turn the key, tune to 88.1 and play Lane Runner. The other three
-> stations show title cards until their games arrive. Follow along in the [changelog](CHANGELOG.md).
+> **Status: v0.2.0, installable and playable offline.** Turn the key, tune to 88.1 and play Lane Runner, then add it
+> to your home screen. The other three stations show title cards until their games arrive. Follow along in the
+> [changelog](CHANGELOG.md).
+
+## Install it like an app
+
+Hi-Fi Arcade installs from the browser, with no app store:
+
+| Device | How |
+|---|---|
+| **iPhone and iPad** | In Safari, tap **Share**, then **Add to Home Screen**. |
+| **Android** | Open the **Glovebox** and press **Add to home screen**, or use Chrome's menu. |
+| **Desktop Chrome and Edge** | The Glovebox's **Add to home screen** button, or the install icon in the address bar. |
+
+Once installed it opens **full screen** with no browser bar, and after your first visit it **plays offline**: every
+file is saved on your device. While you're playing, the screen stays awake. Each release saves its files under its
+own version and clears out the old ones, so updates arrive the next time you open it with a connection.
 
 ## Lane Runner, on 88.1
 
@@ -99,8 +114,8 @@ Design comes first: each look is designed and signed off before it's built.
 | v0.0.1 | Repo setup: holding page, standard files, CI |
 | | Car dashboard design round: "Night drive", signed off |
 | v0.0.2 | The Night drive dashboard, built |
-| v0.1.0 | The engine and Lane Runner, the first playable game (this release) |
-| v0.2.0 | Install to home screen, offline play, comfort switches, accessibility check |
+| v0.1.0 | The engine and Lane Runner, the first playable game |
+| v0.2.0 | Install to home screen, offline play, comfort switches, accessibility audit (this release) |
 | v0.3.0 | Brick Burst and the woodgrain TV look |
 | v0.4.0 | Moon Hop and the pocket handheld look |
 | v1.0.0 | Chopper, a shareable high-score card, and launch |
@@ -109,9 +124,12 @@ Design comes first: each look is designed and signed off before it's built.
 
 - **Any screen.** The device reshapes itself to fit, from a phone held upright to a wide desktop.
 - **Any controls.** Keyboard, touch buttons of at least 44 px, or a gamepad.
-- **Comfortable.** CRT glow, scanlines, screen shake and flashing can each be switched off, and Reduce Motion is
-  respected.
-- **Readable.** Text meets WCAG AA contrast in every look. The tests check the main colour pairs.
+- **Comfortable.** Screen glow and scanlines, screen shake and vibration, and flashing each have their own switch in
+  the glovebox. Reduce Motion is respected: decoration holds still and shaking stops, while the game itself plays on.
+- **Readable.** Text meets WCAG AA contrast, at night and by day. The tests check the colour pairs.
+- **Audited.** Every screen (ignition, dashboard night and day, glovebox, desktop and phone) passes an
+  [axe-core](https://github.com/dequelabs/axe-core) audit against WCAG 2.2 AA with no issues, and every control is
+  at least 44 px.
 - **Private and secure.** No accounts, no cookies, no trackers, nothing loaded from other sites, and a strict Content
   Security Policy. High scores stay on your device.
 
@@ -123,12 +141,15 @@ no new code. Sound is made in code with the Web Audio API, so there are no audio
 
 ```
 index.html              the dashboard, ignition and glovebox
+manifest.webmanifest    name, icons and full-screen display for installing
+sw.js                   offline play: saves every file on the device
 css/base.css            fonts, reset, shared helpers, footer
 css/dash.css            the dashboard's parts and its phone and tablet layouts
 css/themes/dash.css     Night drive colours, night and day
 js/main.js              wires the dashboard together
 js/audio.js             every sound, made with the Web Audio API
 js/storage.js           settings and the odometer, saved on the device
+js/install.js           offline, the Install button and keeping the screen awake
 js/dash/                gauges, tape counters, tuner, stations and the game screen
 js/engine/              input from every device, and shared drawing helpers
 js/games/               one file per game (lane-runner.js)

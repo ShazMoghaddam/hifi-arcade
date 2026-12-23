@@ -7,6 +7,8 @@ const KEY = "hifi-arcade:v1";
 export const DEFAULTS = Object.freeze({
   sound: true,
   glow: true,
+  shake: true,
+  flash: true,
   lights: "night",
   look: "dash",
   freq: 88.1,
@@ -23,6 +25,8 @@ export function clean(raw) {
   if (!raw || typeof raw !== "object") return out;
   if (typeof raw.sound === "boolean") out.sound = raw.sound;
   if (typeof raw.glow === "boolean") out.glow = raw.glow;
+  if (typeof raw.shake === "boolean") out.shake = raw.shake;
+  if (typeof raw.flash === "boolean") out.flash = raw.flash;
   if (LIGHTS.has(raw.lights)) out.lights = raw.lights;
   if (LOOKS.has(raw.look)) out.look = raw.look;
   if (Number.isFinite(raw.freq) && raw.freq >= 88 && raw.freq <= 108) out.freq = Math.round(raw.freq * 10) / 10;

@@ -9,6 +9,12 @@
   <meta name="description" content="Simple, retro arcade games inside a 70s car dashboard. Turn the key, tune the radio, pick a game. Free, in your browser, on any screen.">
   <meta name="theme-color" content="#17110C">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Hi-Fi Arcade">
   <link rel="preload" href="assets/fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/yellowtail.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
@@ -117,7 +123,7 @@
     <p class="status visually-hidden" id="status" role="status" aria-live="polite"></p>
   </main>
 
-  <div class="ignition" id="ignition">
+  <section class="ignition" id="ignition" aria-label="Start the car">
     <div class="ignition-inner">
       <p class="ignition-badge" aria-hidden="true">Hi-Fi Arcade</p>
       <button class="key" id="key" type="button">
@@ -129,7 +135,7 @@
       </button>
       <p class="ignition-note">Sound comes on with the engine. Turn it off any time with the Sound switch.</p>
     </div>
-  </div>
+  </section>
 
   <dialog class="glovebox" id="glovebox" aria-labelledby="glovebox-title">
     <div class="glovebox-lid" aria-hidden="true"><span class="handle-grip"></span></div>
@@ -141,6 +147,14 @@
         <label class="gb-toggle"><input type="checkbox" data-setting="sound"> Sound</label>
         <label class="gb-toggle"><input type="checkbox" data-setting="glow"> Screen glow and scanlines</label>
         <label class="gb-toggle"><input type="checkbox" data-setting="lights"> Night lights (off for the day look)</label>
+        <label class="gb-toggle"><input type="checkbox" data-setting="shake"> Screen shake and vibration on a crash</label>
+        <label class="gb-toggle"><input type="checkbox" data-setting="flash"> Flashing (blinking text and the car after a crash)</label>
+      </section>
+
+      <section class="gb-section" aria-labelledby="gb-install">
+        <h3 id="gb-install">Install</h3>
+        <p id="install-note">Your browser can add Hi-Fi Arcade to your home screen or apps from its menu.</p>
+        <button class="gb-button" id="install" type="button" hidden>Add to home screen</button>
       </section>
 
       <section class="gb-section" aria-labelledby="gb-look">

@@ -6,7 +6,7 @@ import { W, H, COLOURS, text, blink } from "../engine/draw.js";
 
 const STEP = 1 / 60; // the game rules always move in fixed 60th-of-a-second steps
 
-export function createScreen(canvas, { games = {}, input, onFrame } = {}) {
+export function createScreen(canvas, { games = {}, input, onFrame, drawOptions = () => ({}) } = {}) {
   canvas.width = W;
   canvas.height = H;
   const g = canvas.getContext("2d");
@@ -20,6 +20,8 @@ export function createScreen(canvas, { games = {}, input, onFrame } = {}) {
   let spare = 0;
 
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // With flashing switched off in the glovebox, blinking parts of the title cards hold steady.
+  const pulse = (t) => drawOptions().flash === false || blink(t);
 
   const cards = {
     "brick-burst"() {
@@ -31,7 +33,7 @@ export function createScreen(canvas, { games = {}, input, onFrame } = {}) {
       g.fillStyle = COLOURS.orange;
       g.fillRect(bx - 20, H - 26, 44, 5);
       text(g, "BRICK BURST", 8, 6);
-      if (blink(clock)) text(g, "COMING SOON", W / 2, 150, { size: 18, align: "center" });
+      if (pulse(clock)) text(g, "COMING SOON", W / 2, 150, { size: 18, align: "center" });
     },
     "moon-hop"() {
       g.strokeStyle = "#E3B23C";
@@ -45,9 +47,9 @@ export function createScreen(canvas, { games = {}, input, onFrame } = {}) {
       g.strokeStyle = COLOURS.amberSoft;
       g.strokeRect(262, ly, 16, 9);
       g.beginPath(); g.moveTo(262, ly + 9); g.lineTo(256, ly + 18); g.moveTo(278, ly + 9); g.lineTo(284, ly + 18); g.stroke();
-      if (blink(clock * 2)) { g.fillStyle = COLOURS.orange; g.fillRect(267, ly + 11, 6, 6); }
+      if (pulse(clock * 2)) { g.fillStyle = COLOURS.orange; g.fillRect(267, ly + 11, 6, 6); }
       text(g, "MOON HOP", 8, 6);
-      if (blink(clock)) text(g, "COMING SOON", W / 2, 80, { size: 18, align: "center" });
+      if (pulse(clock)) text(g, "COMING SOON", W / 2, 80, { size: 18, align: "center" });
     },
     chopper() {
       const cy = 90 + Math.sin(clock * 2) * 14;
@@ -56,7 +58,7 @@ export function createScreen(canvas, { games = {}, input, onFrame } = {}) {
       g.fillRect(100, cy + 4, 24, 4);
       g.fillRect(96, cy, 4, 10);
       g.fillRect(138, cy - 6, 3, 6);
-      const blade = blink(clock * 8) ? 40 : 24;
+      const blade = pulse(clock * 8) ? 40 : 24;
       g.fillRect(140 - blade, cy - 8, blade * 2, 2);
       g.fillRect(118, cy + 18, 44, 2);
       const mx = W - ((clock * 120) % (W + 60));
@@ -65,7 +67,7 @@ export function createScreen(canvas, { games = {}, input, onFrame } = {}) {
       g.fillStyle = COLOURS.amberDim;
       g.fillRect(mx + 18, cy + 41, 10, 2);
       text(g, "CHOPPER", 8, 6);
-      if (blink(clock)) text(g, "COMING SOON", W / 2, 160, { size: 18, align: "center" });
+      if (pulse(clock)) text(g, "COMING SOON", W / 2, 160, { size: 18, align: "center" });
     },
     "night-owl"() {
       const lines = ["YOU FOUND", "NIGHT OWL FM", "", "HI-FI ARCADE", "MADE BY SHAZ MOGHADDAM", "LONDON, 2026", "", "THANKS FOR", "TUNING IN"];
@@ -115,7 +117,7 @@ export function createScreen(canvas, { games = {}, input, onFrame } = {}) {
     if (s > 0) {
       g.globalAlpha = s;
       const station = nearest(freq).station;
-      if (games[station.id]) games[station.id].draw(g, { reduceMotion: reduceMotion() });
+      if (games[station.id]) games[station.id].draw(g, { reduceMotion: reduceMotion(), ...drawOptions() });
       else cards[station.id]?.();
       g.globalAlpha = 1;
     }
