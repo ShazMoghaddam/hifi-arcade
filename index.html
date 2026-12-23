@@ -194,7 +194,13 @@
     </header>
 
     <section class="pocket-device" aria-label="Pocket handheld">
-      <span class="pocket-slide" aria-hidden="true"><span>Off</span><span class="pocket-slide-track"><span class="pocket-slide-knob"></span></span><span>On</span><span class="pocket-led"></span></span>
+      <div class="pocket-slide-group">
+        <button class="pocket-slide" type="button" data-setting="glow" aria-pressed="true">
+          <span class="pocket-slide-name">Glow</span>
+          <span aria-hidden="true">Off</span><span class="pocket-slide-track" aria-hidden="true"><span class="pocket-slide-knob"></span></span><span aria-hidden="true">On</span>
+        </button>
+        <span class="pocket-led" aria-hidden="true"></span>
+      </div>
       <p class="pocket-brand" aria-hidden="true"><span class="pocket-brand-script">Hi-Fi Arcade</span><span class="pocket-brand-word">Pocket</span></p>
       <button class="pocket-vol" type="button" data-volume aria-pressed="true"><span class="pocket-label" aria-hidden="true">Volume</span><span class="pocket-vol-wheel" aria-hidden="true"></span></button>
 
