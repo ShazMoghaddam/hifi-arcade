@@ -1,5 +1,5 @@
-/* The Avocado den. A walnut console TV in a 70s living room: on desktops it stands on tapered
-   legs, on tablets it sits on the floor, and on phones it becomes a portable with a carry handle.
+/* The Avocado den. A walnut console TV against a lamp-lit espresso leather wall: on desktops and
+   tablets it's the full console, and on phones it becomes a portable with a carry handle.
 
    SPACING: the same 8-point scale as the car dash (--sp-1 to --sp-7), used by the same rules:
    gaps grow with the level of grouping.
@@ -22,8 +22,8 @@
 
 body.theme-tv {
   background:
-    radial-gradient(circle at 50% 50%, var(--wall-dot-1) 0 18px, transparent 19px) 0 0 / 52px 52px,
-    radial-gradient(circle at 50% 50%, var(--wall-dot-2) 0 8px, transparent 9px) 26px 26px / 52px 52px,
+    radial-gradient(ellipse 60% 50% at 50% 42%, var(--lamp-glow), transparent 70%),
+    var(--leather-grain),
     linear-gradient(180deg, var(--wall) 0%, var(--wall-2) 100%);
   color: var(--room-ink);
   font-family: var(--futura);
@@ -34,15 +34,8 @@ body.theme-tv {
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-5);
   width: min(100%, 1440px); margin: 0 auto;
-  padding: var(--sp-5) var(--page-x) 0;
+  padding: var(--sp-5) var(--page-x) var(--sp-7);
 }
-/* The floor: oak boards, under the set */
-.tv::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; z-index: 0;
-  background: repeating-linear-gradient(90deg, var(--floor-1) 0 3px, var(--floor-2) 3px 5px, var(--floor-3) 5px 9px);
-  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.25);
-}
-.tv > * { position: relative; z-index: 1; }
 
 /* ---------- Header ---------- */
 .tv-head { align-self: stretch; display: flex; align-items: center; gap: var(--sp-4) var(--sp-5); flex-wrap: wrap; }
@@ -66,7 +59,7 @@ body.theme-tv {
   display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); gap: var(--sp-5);
   padding: var(--cab-pad); border-radius: var(--cab-r);
   background: var(--walnut);
-  box-shadow: 0 24px 40px rgba(60, 30, 10, 0.45), inset 0 1px 0 rgba(255, 236, 205, 0.18);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 236, 205, 0.18);
 }
 
 /* Avocado-lacquered surround, then the chrome rim, then the curved tube */
@@ -256,39 +249,50 @@ body.theme-tv {
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 2px #3D2412, 0 0 0 4px rgba(255, 220, 170, 0.15);
 }
 
-/* Tapered walnut legs, reaching down to the floor */
-.tv-legs { display: flex; justify-content: space-between; width: 90%; height: 72px; margin-top: -4px; }
-.tv-legs span { width: 30px; background: linear-gradient(90deg, #3D2412, #6B4426 50%, #3D2412); clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%); }
 
-/* The page footer stands on the floor too */
-.theme-tv .site-foot { border-top-color: #3D2412; }
-
-/* ---------- Switching on: pull the knob ---------- */
+/* ---------- Switching on: pull the power knob ---------- */
 .tv-power {
   position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--sp-5);
-  background: radial-gradient(ellipse at 50% 45%, #2A2014, #120C06 75%);
+  background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(255, 190, 120, 0.08), transparent 70%), var(--leather-grain), #1E130C;
   transition: opacity 0.5s ease 0.5s, visibility 0s linear 1s;
   font-family: var(--futura);
 }
 .tv-power.is-gone { opacity: 0; visibility: hidden; }
-.tv-power-inner { display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); text-align: center; max-width: 420px; }
+.tv-power-inner { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); text-align: center; max-width: 420px; }
 .tv-power-badge { margin: 0; font-family: var(--script); font-size: clamp(44px, 9vw, 72px); line-height: 1; padding-bottom: var(--sp-3); color: var(--gold-lit); }
-/* A dark tube, with the last speck of light from when it was switched off */
+/* The set, switched off: a dark tube in its chrome rim, avocado surround and walnut cabinet,
+   with the last speck of light from when it was switched off */
 .tv-power-glass {
-  width: 220px; aspect-ratio: 16 / 10; border-radius: 34px / 26px; display: grid; place-items: center;
+  width: 240px; aspect-ratio: 16 / 10; border-radius: 40px / 32px; display: grid; place-items: center;
   background: radial-gradient(ellipse at 50% 45%, #1A211C, #050605 80%);
-  box-shadow: 0 0 0 8px #3D2412, 0 0 0 12px var(--avocado-2), 0 16px 30px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 5px var(--chrome-end), 0 0 0 7px var(--chrome-lo), 0 0 0 20px var(--avocado-2), 0 0 0 34px #4A2C17, 0 24px 40px rgba(0, 0, 0, 0.6);
+  margin-block: var(--sp-5);
 }
 .tv-power-dot { width: 4px; height: 4px; border-radius: 50%; background: #F3F0E0; box-shadow: 0 0 10px 3px rgba(243, 240, 224, 0.6); opacity: 0.7; }
-.tv-pull { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); min-height: 44px; padding: var(--sp-2); border: 0; background: none; cursor: pointer; color: var(--gold-lit); }
-.tv-pull-knob { display: flex; align-items: center; transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.tv-pull-shaft { width: 26px; height: 10px; background: linear-gradient(180deg, var(--chrome-hi), var(--chrome-lo)); }
-.tv-pull-cap { width: 72px; height: 72px; border-radius: 50%; background: repeating-conic-gradient(#2A2420 0deg 6deg, #3A332D 6deg 12deg); box-shadow: 0 0 0 4px #E8E3DA, 0 0 0 6px #6E685F, 0 8px 14px rgba(0, 0, 0, 0.6); }
-.tv-pull:hover .tv-pull-knob, .tv-pull:focus-visible .tv-pull-knob { transform: translateX(6px); }
-.tv-pull.is-turned .tv-pull-knob { transform: translateX(18px); }
+
+/* The power knob, on a walnut plate: pulling it brings the knob out towards you, and the pilot lamp lights */
+.tv-pull { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); padding: var(--sp-2); border: 0; border-radius: 22px; background: none; cursor: pointer; color: var(--gold-lit); }
+.tv-pull-plate {
+  position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--sp-4);
+  width: 240px; height: 104px; padding: 0 var(--sp-4); border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 236, 205, 0.14), transparent 35%), repeating-linear-gradient(91deg, rgba(20, 8, 2, 0.22) 0 2px, transparent 2px 11px), linear-gradient(180deg, #6B4426, #4A2C17 60%, #3D2412);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 205, 0.2), 0 10px 20px rgba(0, 0, 0, 0.5);
+}
+.tv-pull-word { justify-self: end; font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--cream); }
+.tv-pull-cap {
+  position: relative; display: block; width: 72px; height: 72px; border-radius: 50%;
+  background: repeating-conic-gradient(#2A2420 0deg 6deg, #3A332D 6deg 12deg);
+  box-shadow: 0 0 0 4px #E8E3DA, 0 0 0 6px #6E685F, 0 4px 8px rgba(0, 0, 0, 0.6);
+  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.3s ease;
+}
+.tv-pull-dot { position: absolute; left: calc(50% - 6px); top: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #FFFFFF, #8E887E); }
+.tv-pull-lamp { justify-self: start; width: 14px; height: 14px; border-radius: 50%; background: #4A1E10; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7); transition: background 0.2s ease, box-shadow 0.2s ease; }
+.tv-pull:hover .tv-pull-cap, .tv-pull:focus-visible .tv-pull-cap { transform: scale(1.05); box-shadow: 0 0 0 4px #E8E3DA, 0 0 0 6px #6E685F, 0 8px 14px rgba(0, 0, 0, 0.6); }
+.tv-pull.is-turned .tv-pull-cap { transform: scale(1.12); box-shadow: 0 0 0 4px #E8E3DA, 0 0 0 6px #6E685F, 0 14px 22px rgba(0, 0, 0, 0.6); }
+.tv-pull.is-turned .tv-pull-lamp { background: #FF8A3D; box-shadow: 0 0 10px #FF8A3D; }
 .tv-pull-label { font-size: 13px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; }
 .tv-power-note { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.6; color: #E2CDA8; }
-.tv-pull:focus-visible { outline-color: var(--gold-lit); }
+.tv-pull:focus-visible { outline: 3px solid var(--gold-lit); outline-offset: 4px; }
 
 /* ---------- The drawer: the same settings as the glovebox, in a walnut drawer lined with cream felt ---------- */
 .theme-tv .glovebox { background: #F3ECDC; color: #2A1A0E; font-family: var(--futura); font-size: 15px; box-shadow: 0 0 0 3px #3D2412, 0 30px 60px rgba(40, 20, 5, 0.6); }
@@ -305,12 +309,11 @@ body.theme-tv {
 .theme-tv .gb-looks .is-soon { color: #6E5A3A; }
 .theme-tv .gb-close { background: linear-gradient(180deg, var(--gold-btn), var(--gold)); color: #2A1A0E; box-shadow: 0 3px 0 #8A6A14; }
 
-/* ---------- Tablets and small laptops: the set sits on the floor ---------- */
+/* ---------- Tablets and small laptops: a slimmer side panel ---------- */
 @media (max-width: 1100px) {
   /* The panel loses the speaker cloth and stands the counters side by side, so it is no taller than the tube */
   .theme-tv { --panel-w: 236px; --knob: 120px; --cab-pad: var(--sp-5); --sur-pad: var(--sp-4); --cab-r: 24px; }
-  .tv-legs { display: none; }
-  .tv-set { margin-bottom: var(--sp-5); }
+  .tv-set { margin-bottom: var(--sp-2); }
   .tv-panel { gap: var(--sp-3); justify-content: center; }
   .tv-slot { height: 56px; }
   .tv-cart-name { font-size: 19px; }
@@ -327,13 +330,12 @@ body.theme-tv {
 @media (max-width: 700px) {
   .theme-tv { --knob: 104px; --cab-pad: var(--sp-3); --cab-r: 26px; }
   .tv { gap: var(--sp-3); padding-top: var(--sp-4); }
-  .tv::after { display: none; }
   .tv-readout { display: none; }
   .tv-drawer { margin-left: auto; }
   .tv-handle {
     display: block; width: 180px; height: 26px; margin-bottom: -14px;
-    border: 7px solid transparent; border-bottom: 0; border-radius: 22px 22px 0 0;
-    background: linear-gradient(var(--wall-2), var(--wall-2)) padding-box, linear-gradient(180deg, var(--chrome-hi), var(--chrome-mid) 50%, var(--chrome-end)) border-box;
+    border: 7px solid var(--chrome-end); border-bottom: 0; border-radius: 22px 22px 0 0;
+    box-shadow: inset 0 2px 0 var(--chrome-hi), 0 -1px 0 var(--chrome-lo);
   }
   .tv-cabinet {
     grid-template-columns: minmax(0, 1fr); gap: var(--sp-3);

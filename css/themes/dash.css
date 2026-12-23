@@ -34,7 +34,8 @@
   --link: #FFB347;
   --link-hover: #FFD08A;
   --focus: #FFD08A;
-  --foot-triangle: #E8762C;
+  --foot-triangle: #FF8A3D;
+  --foot-line: #FFB347;
   --glass: #120A04;
   --brand-ink: #FFB347;
 
@@ -53,8 +54,11 @@
   --fascia-muted: #E2CDA8;
   /* Leather: fine pebble grain, and a stitch colour for the seams */
   --leather-grain:
-    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.6px) 0 0 / 5px 5px,
-    radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1.6px) 2px 3px / 7px 7px;
+    radial-gradient(ellipse 70% 45% at 30% 15%, rgba(255, 230, 200, 0.05), transparent 70%),
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.05) 0.8px, transparent 1.6px) 0 0 / 6px 6px,
+    radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.5) 0.9px, transparent 1.9px) 3px 2px / 7px 7px,
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.32) 1.1px, transparent 2.4px) 1px 4px / 11px 9px,
+    radial-gradient(circle at 40% 50%, rgba(255, 255, 255, 0.03) 1.4px, transparent 2.6px) 5px 1px / 13px 12px;
   --stitch: rgba(201, 160, 110, 0.42);
 }
 
@@ -78,6 +82,7 @@
   --link: #2A1505;
   --link-hover: #000000;
   --focus: #1E1711;
-  --foot-triangle: #C9611F;
+  --foot-triangle: #E8762C;
+  --foot-line: #2A1505;
   --brand-ink: #2A1505;
 }

@@ -172,17 +172,19 @@ body.theme-pocket {
 .pocket-game.is-on .pocket-mark { border-top-color: var(--lcd); }
 
 /* ---------- A and B, in a tilted well ---------- */
+/* The well leaves the same margin round both buttons: 0.32 of a button on every side */
 .pocket-ab {
+  --ab-pad: calc(var(--ab) * 0.32);
   grid-area: ab; justify-self: center; position: relative;
-  width: calc(var(--ab) * 2.6); height: calc(var(--ab) * 2.05);
-  border-radius: calc(var(--ab) * 1.05);
+  width: calc(var(--ab) * 2.9); height: calc(var(--ab) * 2.45);
+  border-radius: calc(var(--ab) * 1.22);
   background: var(--case-well); box-shadow: inset 0 3px 6px rgba(90, 60, 30, 0.3);
   transform: rotate(-22deg);
 }
 .pocket-btn { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }
 .pocket-btn .pocket-label { transform: rotate(22deg); font-size: 14px; letter-spacing: 0; }
-.pocket-b { left: calc(var(--ab) * 0.2); top: calc(var(--ab) * 0.5); }
-.pocket-a { right: calc(var(--ab) * 0.2); top: calc(var(--ab) * 0.17); }
+.pocket-b { left: var(--ab-pad); bottom: var(--ab-pad); }
+.pocket-a { right: var(--ab-pad); top: var(--ab-pad); }
 .pocket-btn-cap { width: var(--ab); height: var(--ab); border-radius: 50%; }
 .pocket-b .pocket-btn-cap { background: radial-gradient(circle at 40% 35%, var(--bezel-accent), #C8901C); box-shadow: 0 5px 0 #8A6A14; }
 .pocket-a .pocket-btn-cap { background: radial-gradient(circle at 40% 35%, #F08A44, #C2561C); box-shadow: 0 5px 0 #8A3A10; }
@@ -204,7 +206,6 @@ body.theme-pocket {
 .pocket-stripes span:nth-child(2) { background: var(--stripe-2); }
 .pocket-stripes span:nth-child(3) { background: var(--stripe-3); }
 
-.theme-pocket .site-foot { border-top-color: #6B4A30; }
 
 /* ---------- Switching on: slide the power switch ---------- */
 .pocket-power {
@@ -269,7 +270,7 @@ body.theme-pocket {
 
 /* ---------- Phones: the handheld stands upright ---------- */
 @media (max-width: 700px) {
-  .theme-pocket { --glass-w: auto; --dpad: 140px; --ab: 58px; }
+  .theme-pocket { --glass-w: auto; --dpad: 136px; --ab: 52px; }
   .pocket { gap: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-6); }
   .pocket-readout { display: none; }
   .pocket-hatch { margin-left: auto; }

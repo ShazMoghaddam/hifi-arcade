@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/dash.css">
   <link rel="stylesheet" href="css/tv.css">
   <link rel="stylesheet" href="css/pocket.css">
+  <link rel="stylesheet" href="css/finish.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body class="theme-dash" data-look="dash" data-lights="night" data-glow="on" data-lamp="on" data-engine="off">
@@ -182,7 +183,6 @@
           <div class="tv-grille" aria-hidden="true"></div>
         </div>
       </div>
-      <div class="tv-legs" aria-hidden="true"><span></span><span></span></div>
     </section>
   </div>
 
@@ -264,7 +264,11 @@
       <p class="tv-power-badge" aria-hidden="true">Hi-Fi Arcade</p>
       <div class="tv-power-glass" aria-hidden="true"><span class="tv-power-dot"></span></div>
       <button class="tv-pull" type="button" data-power-on>
-        <span class="tv-pull-knob" aria-hidden="true"><span class="tv-pull-shaft"></span><span class="tv-pull-cap"></span></span>
+        <span class="tv-pull-plate" aria-hidden="true">
+          <span class="tv-pull-word">Power</span>
+          <span class="tv-pull-cap"><span class="tv-pull-dot"></span></span>
+          <span class="tv-pull-lamp"></span>
+        </span>
         <span class="tv-pull-label">Pull to switch on</span>
       </button>
       <p class="tv-power-note">Sound comes on with the set. Turn it off any time with the Sound switch.</p>
@@ -291,7 +295,7 @@
       <section class="gb-section" aria-labelledby="gb-settings">
         <h3 id="gb-settings">Settings</h3>
         <label class="gb-toggle"><input type="checkbox" data-setting="sound"> Sound</label>
-        <label class="gb-toggle"><input type="checkbox" data-setting="glow"> Screen glow and scanlines</label>
+        <label class="gb-toggle"><input type="checkbox" data-setting="glow"> Screen glow, scanlines and film grain</label>
         <label class="gb-toggle" data-panel-for="dash"><input type="checkbox" data-setting="lights"> Night lights (off for the day look)</label>
         <label class="gb-toggle" data-panel-for="tv" hidden><input type="checkbox" data-setting="lamp"> The den lamp (off for a darker room)</label>
         <label class="gb-toggle"><input type="checkbox" data-setting="shake"> Screen shake and vibration on a crash or a lost ball</label>

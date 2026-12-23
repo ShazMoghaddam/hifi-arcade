@@ -2,6 +2,28 @@
 
 All notable changes to Hi-Fi Arcade are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## v1.0.1 (2026-12-23)
+
+**Polish: light, wear and grain, and a round of visual fixes.**
+
+- **Light:** each look now has one warm light source, up and to the left, with shadows falling down and to the
+  right, so every device sits in a lit room.
+- **Wear:** faint scratches in the walnut and on the handheld's glass, a few specks of rust on the radio's chrome and
+  the TV's switch-plate screws, scuffs round the ignition lock, a sun-faded cartridge label, a mug ring on the TV,
+  slightly yellowed handheld plastic, and thumb-polished favourite buttons.
+- **Film grain** over the whole page, like an old photograph. It switches off with Screen glow.
+- **The TV room:** the dotted wallpaper, the legs and the floor strip are gone. The set now stands against an
+  espresso leather wall with real pebble grain, lit by the den lamp; lamp off darkens the room.
+- **The TV's switch-on screen:** a proper power knob on a walnut plate, with a pilot lamp that lights as you pull.
+- **The car's hood:** saddle stitching drawn as real thread (longer, thicker stitches with needle holes) all the way
+  round, a richer leather grain, and the same rounded corners at the top as at the bottom.
+- **The ignition key:** a wider chrome ring, so OFF, ACC, ON and START all sit clear of the lock and the rim.
+- **The radio dial:** every station name is centred under its station, so the names are evenly spaced and the needle
+  always sits over the middle of the name, Chopper's included.
+- **The handheld's A and B buttons** have equal room on every side of their well.
+- **Footers:** a bolder colour triangle and a coloured top line in each look: amber for the car, harvest gold and
+  avocado for the TV, sunset orange and mustard for the handheld.
+
 ## v1.0.0 (2026-12-23)
 
 **Launch: Chopper, and the shareable score card.** All four games, in all three looks.

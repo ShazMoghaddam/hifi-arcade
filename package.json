@@ -1,6 +1,6 @@
 {
   "name": "hifi-arcade",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Simple, retro arcade games dressed as 60s and 70s hardware. Free, in your browser, on any screen.",
   "type": "module",
