@@ -20,6 +20,13 @@ channel knob; on the handheld, with the GAME button.
 > dash, the Avocado den TV or the Sunset stripe pocket handheld, switch looks mid-game, and share your score as a
 > card in the look you played in. See the [changelog](CHANGELOG.md) for how it was built, one release at a time.
 
+## See it in a minute
+
+A one-minute film about Hi-Fi Arcade, made in code with [Bezel Film](https://github.com/ShazMoghaddam/bezel-film),
+my open-source toolkit for short films. It's drawn in Bezel Film's 1950s cartoon style, with real footage of the app.
+
+https://github.com/user-attachments/assets/d2c9d188-23e3-475f-bfc0-07ce67933d5f
+
 ## The three looks
 
 | Night drive: car dash | Avocado den: woodgrain TV | Sunset stripe: pocket handheld |
