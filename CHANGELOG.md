@@ -2,6 +2,26 @@
 
 All notable changes to Hi-Fi Arcade are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## v0.1.0 (2026-12-23)
+
+**Lane Runner is playable.** The first game is on 88.1, and the whole dashboard plays along.
+
+- **Lane Runner:** steer between three lanes and dodge the traffic. Three lives, fuel cans that give one back, laps
+  every kilometre, and six levels from 100 to 200 km/h.
+- **Fair by design:** traffic never fills all three lanes, and each new gap is within one lane of the last, so
+  there is always a way through you can reach.
+- **The dash plays along:** speed on the speedometer, lives on the fuel gauge, the level on the heat gauge, and the
+  lap, best and low fuel lamps. The odometer counts the distance you really drive.
+- **Game over and new best** in amber segment digits, with a chime for a new best. Your best is saved on your device.
+- **Engine:** the rules run in fixed 60th-of-a-second steps, so the game plays the same on every screen.
+- **Every way to play:** arrow keys, Space and Escape; the steering and Start buttons; tapping either side of the
+  screen; and gamepads.
+- **Pauses by itself** when you open the glovebox, switch tabs or tune away.
+- **Sound:** an engine note that rises with your speed, plus crash, fuel, lap and level sounds.
+- **Layout:** the steering row now sits right under the screen on every size, and phones show Score and Best side
+  by side, so everything you need while playing fits on one phone screen.
+- **Tests:** the game's rules are tested with a seeded random generator, including the fairness rules.
+
 ## v0.0.2 (2026-12-22)
 
 **The Night drive dashboard, built.** The holding page is replaced by a working 70s car dashboard.

@@ -34,7 +34,7 @@ test("the page loads nothing from other sites and has no inline scripts or style
 });
 
 test("no emojis and no em dashes in the page or the docs", () => {
-  for (const file of ["index.html", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "js/main.js", "js/audio.js", "js/storage.js", "js/dash/screen.js", "js/dash/tuner.js", "js/dash/gauge.js", "js/dash/tape.js", "js/dash/stations.js", "js/dash/dial-math.js"]) {
+  for (const file of ["index.html", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "js/main.js", "js/audio.js", "js/storage.js", "js/dash/screen.js", "js/dash/tuner.js", "js/dash/gauge.js", "js/dash/tape.js", "js/dash/stations.js", "js/dash/dial-math.js", "js/engine/draw.js", "js/engine/input.js", "js/games/lane-runner.js"]) {
     const text = read(file);
     assert.ok(!text.includes("\u2014"), `em dash in ${file}`);
     assert.ok(!/\p{Extended_Pictographic}/u.test(text.replace(/[\u00a9\u00ae]/g, "")), `emoji in ${file}`);

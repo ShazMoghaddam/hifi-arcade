@@ -57,6 +57,13 @@
       </div>
     </section>
 
+    <div class="steer" role="group" aria-label="Game controls">
+      <button class="steer-btn" id="steer-left" type="button" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button>
+      <button class="start-btn" id="start" type="button">Start</button>
+      <button class="steer-btn" id="steer-right" type="button" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
+    </div>
+
+
     <div class="fascia">
     <section class="radio" aria-label="Radio: each station is a game">
       <button class="knob knob-volume" id="volume" type="button" aria-pressed="true">
@@ -87,12 +94,6 @@
     </section>
 
     <section class="console" aria-label="Controls">
-      <div class="steer">
-        <button class="steer-btn" id="steer-left" type="button" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg></button>
-        <button class="start-btn" id="start" type="button">Start</button>
-        <button class="steer-btn" id="steer-right" type="button" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg></button>
-      </div>
-
       <div class="rockers">
         <button class="rocker" type="button" data-setting="sound" aria-pressed="true"><span class="rocker-body" aria-hidden="true"><span></span><span></span></span><span class="rocker-label">Sound</span></button>
         <button class="rocker" type="button" data-setting="glow" aria-pressed="true"><span class="rocker-body" aria-hidden="true"><span></span><span></span></span><span class="rocker-label">Screen glow</span></button>
@@ -161,9 +162,11 @@
       <section class="gb-section" aria-labelledby="gb-controls">
         <h3 id="gb-controls">Controls</h3>
         <ul>
-          <li>Steer: left and right arrow keys, or the steering buttons.</li>
+          <li>Start, pause and carry on: the Start button, the space bar, or a gamepad's A or Start. Escape also pauses.</li>
+          <li>Steer: the left and right arrow keys, the steering buttons, tapping either side of the screen, or a gamepad.</li>
           <li>Pick a game: press a preset button, or drag the dial. Focus the dial and use the arrow keys to tune.</li>
           <li>The Tune knob seeks to the next station. Some stations aren't on a preset.</li>
+          <li>Opening the glovebox, switching tabs or tuning away pauses the game.</li>
         </ul>
       </section>
 

@@ -8,6 +8,7 @@ let noiseBuffer = null;
 let staticNode = null;
 let staticGain = null;
 let idleGain = null;
+let idleOsc = null;
 let enabled = true;
 
 function noise(seconds = 2) {
@@ -80,6 +81,7 @@ export const sound = {
 
     // Engine idle: a low, quiet rumble with a slow throb.
     const idle = ctx.createOscillator();
+    idleOsc = idle;
     idle.type = "sawtooth";
     idle.frequency.value = 42;
     const lp = ctx.createBiquadFilter();
@@ -118,6 +120,23 @@ export const sound = {
     if (!staticGain) return;
     staticGain.gain.setTargetAtTime(Math.max(0, Math.min(1, level)) * 0.06, ctx.currentTime, 0.05);
   },
+
+  /** The engine note follows the speedometer: a low idle at 0, a busier hum at speed. */
+  setEngine(kmh) {
+    if (!ctx || !idleOsc) return;
+    idleOsc.frequency.setTargetAtTime(42 + kmh * 0.32, ctx.currentTime, 0.25);
+    idleGain.gain.setTargetAtTime(kmh > 0 ? 0.02 : 0.012, ctx.currentTime, 0.3);
+  },
+
+  crash() {
+    burst({ freq: 420, q: 0.5, peak: 0.5, attack: 0.003, release: 0.45, type: "lowpass" });
+    burst({ freq: 2600, q: 1.5, peak: 0.12, attack: 0.002, release: 0.25 });
+    tone({ freq: 120, type: "square", peak: 0.08, release: 0.3, glideTo: 50 });
+  },
+  fuel() { tone({ freq: 523, type: "square", peak: 0.06, release: 0.08 }); tone({ freq: 784, type: "square", peak: 0.06, release: 0.14, at: 0.09 }); },
+  lap() { tone({ freq: 880, type: "square", peak: 0.05, release: 0.06 }); tone({ freq: 880, type: "square", peak: 0.05, release: 0.06, at: 0.12 }); },
+  levelUp() { tone({ freq: 330, type: "sawtooth", peak: 0.05, release: 0.3, glideTo: 660 }); },
+  start() { burst({ freq: 260, q: 0.7, peak: 0.3, release: 0.08, type: "lowpass" }); tone({ freq: 60, type: "sawtooth", peak: 0.08, release: 0.5, glideTo: 110 }); },
 
   clunk() { burst({ freq: 260, q: 0.7, peak: 0.35, attack: 0.002, release: 0.09, type: "lowpass" }); tone({ freq: 95, peak: 0.12, release: 0.08 }); },
   tick() { burst({ freq: 4200, q: 3, peak: 0.12, release: 0.015 }); },
