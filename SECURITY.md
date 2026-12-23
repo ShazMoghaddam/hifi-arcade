@@ -22,7 +22,7 @@ credit you in the advisory and the changelog unless you'd rather stay anonymous.
 
 In scope:
 
-- The app in `index.html`, `css/`, `js/` and `assets/`, for example anything that could run script from outside the
+- The app in `index.html`, `sw.js`, `manifest.webmanifest`, `css/`, `js/` and `assets/`, for example anything that could run script from outside the
   page, or anything that sends data off the device.
 - The workflows in `.github/workflows/`.
 

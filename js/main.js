@@ -9,6 +9,9 @@ import { createScreen } from "./dash/screen.js";
 import { STATIONS, dialPosition, nearest, presetStations, signal } from "./dash/stations.js";
 import { createInput } from "./engine/input.js";
 import { createLaneRunner, MAX_LIVES, MAX_LEVEL } from "./games/lane-runner.js";
+import { registerOffline, setupInstall, createWakeLock } from "./install.js";
+
+registerOffline();
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -64,7 +67,11 @@ const laneRunner = createLaneRunner({
     distance: addDistance,
     lap({ lap }) { sound.lap(); flashLamp("lap"); announce(`Lap ${lap}.`); },
     level({ level }) { sound.levelUp(); announce(`Level ${level}.`); },
-    crash({ lives }) { sound.crash(); if (lives > 0) announce(lives === 1 ? "Crash. Last life." : `Crash. ${lives} lives left.`); },
+    crash({ lives }) {
+      sound.crash();
+      if (settings.shake && !reduceMotion()) navigator.vibrate?.(90);
+      if (lives > 0) announce(lives === 1 ? "Crash. Last life." : `Crash. ${lives} lives left.`);
+    },
     fuel({ lives }) { sound.fuel(); announce(`Fuel. ${lives} lives.`); },
     bonus() { sound.fuel(); },
     pause() { announce("Paused."); },
@@ -85,6 +92,7 @@ const laneRunner = createLaneRunner({
 
 // Every frame, the dash reads the game: needles, counters, lamps and the engine note.
 const startBtn = $("#start");
+const wakeLock = createWakeLock();
 let shownMode = "";
 function updateDash() {
   const st = laneRunner.state;
@@ -104,13 +112,19 @@ function updateDash() {
   lamp("fuel", inPlay && st.lives === 1);
   if (st.mode !== shownMode) {
     shownMode = st.mode;
+    wakeLock.set(st.mode === "playing");
     const label = { ready: "Start", playing: "Pause", paused: "Resume", over: "Again" }[st.mode];
     startBtn.textContent = label;
   }
 }
 
 // ---------- Screen and tuner ----------
-const screen = createScreen($("#screen"), { games: { "lane-runner": laneRunner }, input, onFrame: updateDash });
+const screen = createScreen($("#screen"), {
+  games: { "lane-runner": laneRunner },
+  input,
+  onFrame: updateDash,
+  drawOptions: () => ({ shake: settings.shake, flash: settings.flash }),
+});
 
 // The dial's numbers and ticks are placed by the same function as the needle, so they line up exactly.
 const scale = $("#dial-scale");
@@ -180,7 +194,7 @@ function apply(patch) {
   body.dataset.glow = settings.glow ? "on" : "off";
   body.dataset.lights = settings.lights;
   sound.setEnabled(settings.sound);
-  const on = { sound: settings.sound, glow: settings.glow, lights: settings.lights === "night" };
+  const on = { sound: settings.sound, glow: settings.glow, lights: settings.lights === "night", shake: settings.shake, flash: settings.flash };
   for (const btn of $$(".rocker")) btn.setAttribute("aria-pressed", String(on[btn.dataset.setting]));
   for (const box of $$(".glovebox input[type=checkbox]")) box.checked = on[box.dataset.setting];
   $("#volume").setAttribute("aria-pressed", String(settings.sound));
@@ -196,6 +210,8 @@ function toggle(key) {
     sound: settings.sound ? "Sound on." : "Sound off.",
     glow: settings.glow ? "Screen glow on." : "Screen glow off.",
     lights: settings.lights === "night" ? "Night lights on." : "Day look.",
+    shake: settings.shake ? "Screen shake on." : "Screen shake off.",
+    flash: settings.flash ? "Flashing on." : "Flashing off.",
   }[key]);
 }
 
@@ -312,6 +328,9 @@ $("#key").addEventListener("click", async (e) => {
     else $("#key").blur();
   }, reduceMotion() ? 200 : 1300);
 });
+
+// ---------- Install ----------
+setupInstall({ button: $("#install"), note: $("#install-note") });
 
 // ---------- Start-up ----------
 $("#key").focus({ preventScroll: true });

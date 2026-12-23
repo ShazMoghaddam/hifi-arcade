@@ -198,14 +198,19 @@ export function createLaneRunner({ rng = Math.random, best = 0, events = {} } = 
     for (let y = verge - 16; y < H; y += 16) for (const x of [30, 46, 62, 78, 242, 258, 274, 290]) g.fillRect(x, y, 2, 2);
   }
 
-  function draw(g, { reduceMotion = false } = {}) {
+  // Comfort: shake and flashing can each be switched off in the glovebox, and Reduce Motion
+  // turns shaking off too. With flashing off, text holds steady and the car dims instead of blinking.
+  function draw(g, { reduceMotion = false, shake = true, flash = true } = {}) {
+    const on = (rate) => !flash || blink(s.clock, rate);
     g.save();
-    if (s.shake > 0 && !reduceMotion) g.translate(Math.round((Math.random() - 0.5) * 6), Math.round((Math.random() - 0.5) * 4));
+    if (s.shake > 0 && shake && !reduceMotion) g.translate(Math.round((Math.random() - 0.5) * 6), Math.round((Math.random() - 0.5) * 4));
     drawRoad(g);
     for (const car of s.traffic) sprite(g, TRAFFIC, LANES[car.lane] - CAR.w / 2, car.y, car.colour);
     for (const can of s.pickups) sprite(g, FUEL_CAN, LANES[can.lane] - 7, can.y, "#5BD36A");
-    const flashing = s.invulnerable > 0 && blink(s.clock, 10);
-    if (s.mode !== "ready" && !flashing) sprite(g, PLAYER, s.x - CAR.w / 2, PLAYER_Y, COLOURS.amberSoft);
+    const recovering = s.invulnerable > 0;
+    if (s.mode !== "ready" && !(recovering && flash && blink(s.clock, 10))) {
+      sprite(g, PLAYER, s.x - CAR.w / 2, PLAYER_Y, recovering && !flash ? COLOURS.amberDim : COLOURS.amberSoft);
+    }
     g.restore();
 
     if (s.mode === "ready") {
@@ -217,7 +222,7 @@ export function createLaneRunner({ rng = Math.random, best = 0, events = {} } = 
       g.fillRect(64, 30, W - 128, 1);
       g.fillRect(64, 149, W - 128, 1);
       text(g, "LANE RUNNER", W / 2, 40, { size: 30, colour: COLOURS.amberSoft, align: "center" });
-      text(g, blink(s.clock) ? "PRESS START" : "", W / 2, 74, { size: 20, align: "center" });
+      text(g, on(2) ? "PRESS START" : "", W / 2, 74, { size: 20, align: "center" });
       text(g, "BEST", W / 2, 102, { size: 14, align: "center" });
       segments(g, s.best, W / 2, 118, { w: 10, h: 18, gap: 4, thick: 2 });
       return;
@@ -239,7 +244,7 @@ export function createLaneRunner({ rng = Math.random, best = 0, events = {} } = 
       text(g, "GAME OVER", W / 2, 34, { size: 30, colour: COLOURS.amberSoft, align: "center" });
       segments(g, s.score, W / 2, 78);
       if (s.newBest) {
-        if (blink(s.clock)) text(g, "NEW BEST", W / 2, 112, { size: 20, colour: "#4AA3FF", align: "center" });
+        if (on(2)) text(g, "NEW BEST", W / 2, 112, { size: 20, colour: "#4AA3FF", align: "center" });
       } else {
         text(g, `BEST ${s.best}`, W / 2, 114, { size: 16, align: "center" });
       }

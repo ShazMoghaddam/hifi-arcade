@@ -31,8 +31,10 @@ npm test                      # Node 22 or later
 
 - Branch from `main`, and keep each pull request to one change.
 - Fill in the checklist in the pull request template.
-- For a release, add an entry to `CHANGELOG.md` and bump the version in `package.json` to match. The tests check
-  that they agree.
+- For a release, add an entry to `CHANGELOG.md` and bump the version in `package.json` and in `sw.js` to match. The
+  tests check that all three agree.
+- Adding a file the app loads? Add it to the `FILES` list in `sw.js` too, so it works offline. The tests will
+  remind you if you forget.
 
 ---
 
