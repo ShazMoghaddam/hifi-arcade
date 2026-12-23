@@ -5,7 +5,7 @@
 [![Checks](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml/badge.svg)](https://github.com/ShazMoghaddam/hifi-arcade/actions/workflows/checks.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-E8762C.svg)](LICENSE)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-E3B23C.svg)
-![Status](https://img.shields.io/badge/status-dashboard%20built-8A5A34.svg)
+![Status](https://img.shields.io/badge/status-first%20game%20playable-8A5A34.svg)
 
 **[Open Hi-Fi Arcade](https://shazmoghaddam.github.io/hifi-arcade/)**
 
@@ -13,9 +13,24 @@ Hi-Fi Arcade is a set of small, Atari-style games that live inside retro devices
 TV and a pocket handheld. The code is modern, but everything you see feels of its era: the device, the fonts, the
 layout, the colours and the sound. You pick a game by tuning an FM dial, where every station is a game.
 
-> **Status: v0.0.2, the dashboard is built.** Turn the key and the whole car dashboard works: tuner, presets,
-> gauges, switches and glovebox. Each station shows a demo or title card for now. The first game, Lane Runner, is
-> next. Follow along in the [changelog](CHANGELOG.md).
+> **Status: v0.1.0, the first game is playable.** Turn the key, tune to 88.1 and play Lane Runner. The other three
+> stations show title cards until their games arrive. Follow along in the [changelog](CHANGELOG.md).
+
+## Lane Runner, on 88.1
+
+Steer between three lanes and dodge the traffic as the road gets faster.
+
+| | |
+|---|---|
+| **Goal** | Go as far as you can. A point for every metre, 25 for every car you pass, 250 for every lap. |
+| **Lives** | Three. A crash costs one, and you flash for a moment while you recover. A green fuel can gives one back. |
+| **Speed** | Starts at 100 km/h and climbs 20 km/h every 800 metres, up to 200 km/h at level 6. |
+| **Fairness** | A row of traffic never fills all three lanes, and the next gap is always within one lane of the last, so there is always a way through you can reach in time. |
+
+The dash plays along: the speedometer shows your speed, **fuel** shows your lives, **heat** shows the level, the
+**lap** lamp flashes every kilometre, the **best** lamp lights while you're beating your best, and **low fuel**
+lights on your last life. Game over shows your score in amber segment digits, with a chime for a new best. Every
+kilometre you drive adds to the odometer.
 
 ## The dashboard: Night drive
 
@@ -48,7 +63,9 @@ buttons on touch screens. All of it is drawn in CSS, so there are no image files
 | Preset buttons | A heavy mechanical clunk |
 | Switches and knobs | Short ticks and detent clicks |
 | Glovebox | A latch |
-| Finding the hidden station | A two-tone chime |
+| Driving | The engine note rises with your speed |
+| Crash, fuel, lap, level up | A crunch, a pickup blip, a double beep, a rising note |
+| A new best, or finding the hidden station | A two-tone chime |
 
 ## The plan
 
@@ -81,9 +98,8 @@ Design comes first: each look is designed and signed off before it's built.
 |---|---|
 | v0.0.1 | Repo setup: holding page, standard files, CI |
 | | Car dashboard design round: "Night drive", signed off |
-| v0.0.2 | The Night drive dashboard, built (this release) |
-| | Engine: game loop, keyboard, touch and gamepad, pause, saved scores |
-| v0.1.0 | Lane Runner, the first playable game |
+| v0.0.2 | The Night drive dashboard, built |
+| v0.1.0 | The engine and Lane Runner, the first playable game (this release) |
 | v0.2.0 | Install to home screen, offline play, comfort switches, accessibility check |
 | v0.3.0 | Brick Burst and the woodgrain TV look |
 | v0.4.0 | Moon Hop and the pocket handheld look |
@@ -114,6 +130,8 @@ js/main.js              wires the dashboard together
 js/audio.js             every sound, made with the Web Audio API
 js/storage.js           settings and the odometer, saved on the device
 js/dash/                gauges, tape counters, tuner, stations and the game screen
+js/engine/              input from every device, and shared drawing helpers
+js/games/               one file per game (lane-runner.js)
 assets/fonts/           self-hosted fonts and their licences
 tests/                  checks run by npm test and CI
 ```
@@ -128,12 +146,15 @@ The rules are written at the top of `css/dash.css`.
 
 ### Controls
 
-| Action | Keyboard | Touch or mouse |
-|---|---|---|
-| Start | Enter on the key | Tap the key |
-| Steer | Left and right arrows | Steering buttons |
-| Tune | Focus the dial, then arrows, Page Up and Page Down | Drag or scroll the dial |
-| Pick a game | Tab to a preset, then Enter | Press a preset |
+| Action | Keyboard | Touch or mouse | Gamepad |
+|---|---|---|---|
+| Start the car | Enter on the key | Tap the key | |
+| Start, pause, carry on | Space, or Escape to pause | The Start button, or tap the screen | A or Start |
+| Steer | Left and right arrows | Steering buttons, or tap either side of the screen | D-pad or left stick |
+| Tune | Focus the dial, then arrows, Page Up and Page Down | Drag or scroll the dial | |
+| Pick a game | Tab to a preset, then Enter | Press a preset | |
+
+The game pauses by itself when you open the glovebox, switch tabs or tune away.
 
 There are no single-letter shortcuts, so screen reader and speech users never trigger anything by accident.
 

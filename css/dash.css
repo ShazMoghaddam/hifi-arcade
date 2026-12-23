@@ -271,7 +271,8 @@ body.theme-dash {
   gap: var(--sp-5) var(--sp-6); flex-wrap: wrap;
 }
 
-.steer { display: none; align-items: center; gap: var(--sp-4); }
+/* Game controls sit right under the screen, where your eyes already are */
+.steer { display: flex; align-items: center; justify-content: center; gap: var(--sp-6); }
 /* Wood-rim steering buttons, like a 70s wood-rim wheel, with a chrome edge */
 .steer-btn {
   width: 84px; height: 84px; border: 7px solid transparent; border-radius: 50%; cursor: pointer;
@@ -392,11 +393,6 @@ body.theme-dash {
   .radio { gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); }
 }
 
-/* Touch screens get steering buttons in the console */
-@media (pointer: coarse), (max-width: 900px) {
-  .steer { display: flex; }
-}
-
 /* ---------- Phones: screen on top, instruments under it, radio, then the controls ---------- */
 @media (max-width: 700px) {
   .dash { padding-top: var(--sp-4); }
@@ -406,20 +402,19 @@ body.theme-dash {
   .glovebox-handle { margin-left: auto; }
   .binnacle {
     --hood-r: 26px;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "screen screen" "counters gauges";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "screen" "counters" "gauges";
     padding: var(--sp-4); gap: var(--sp-4);
   }
   .binnacle::after { inset: 6px 6px auto; border-radius: 20px 20px 0 0; height: 40%; }
   .gauge-speed { display: none; }
   .centre { display: contents; }
   .bezel { --bezel-r: 22px; --bezel-pad: 6px; grid-area: screen; max-width: none; }
-  .counters { grid-area: counters; justify-content: flex-start; }
-  .counter-small { display: none; }
+  /* Score and best side by side on their own row, the gauges on the row below */
+  .counters { grid-area: counters; justify-content: center; gap: var(--sp-4); }
   .tape { --cell-w: 20px; --cell-h: 32px; }
-  .binnacle { column-gap: var(--sp-3); }
-  .side-gauges { grid-area: gauges; flex-direction: row; gap: var(--sp-2); }
-  .side-gauges .gauge { width: 76px; }
+  .side-gauges { grid-area: gauges; flex-direction: row; justify-content: center; gap: var(--sp-6); }
+  .side-gauges .gauge { width: 96px; }
   .fascia { gap: var(--sp-5); padding: var(--sp-3) var(--sp-3) var(--sp-5); border-radius: 18px; }
   .radio { grid-template-columns: minmax(0, 1fr); padding: var(--sp-2); gap: var(--sp-2); }
   .knob { display: none; }
@@ -435,7 +430,7 @@ body.theme-dash {
   .preset-name { display: none; }
   .preset-short { display: block; font-size: 9px; letter-spacing: 1px; }
   .console { justify-content: center; gap: var(--sp-5); }
-  .steer { width: 100%; justify-content: space-between; padding-inline: var(--sp-2); }
+  .steer { justify-content: space-between; padding-inline: var(--sp-4); }
   .rockers { gap: var(--sp-4); }
 }
 

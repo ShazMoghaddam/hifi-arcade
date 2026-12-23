@@ -1,5 +1,5 @@
-// Hi-Fi Arcade: wires the Night drive dashboard together. The games arrive in later releases;
-// for now every station shows its demo or title card, and the whole dash works around it.
+// Hi-Fi Arcade: wires the Night drive dashboard together. Lane Runner plays on 88.1 and drives
+// every instrument; the other stations show title cards until their games arrive.
 import { createStore } from "./storage.js";
 import { sound } from "./audio.js";
 import { createGauge } from "./dash/gauge.js";
@@ -7,6 +7,8 @@ import { createTape } from "./dash/tape.js";
 import { createTuner } from "./dash/tuner.js";
 import { createScreen } from "./dash/screen.js";
 import { STATIONS, dialPosition, nearest, presetStations, signal } from "./dash/stations.js";
+import { createInput } from "./engine/input.js";
+import { createLaneRunner, MAX_LIVES, MAX_LEVEL } from "./games/lane-runner.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -20,46 +22,95 @@ let engineOn = false;
 document.fonts?.load("16px VT323");
 
 // ---------- Instruments ----------
+// Fuel shows your lives and heat shows the level: one mark per life and per level, so the
+// needles always rest on a mark.
 const speed = createGauge($("#g-speed"), { min: 0, max: 240, step: 20, labelEvery: 2, redFrom: 200, label: "KM/H" });
-const fuel = createGauge($("#g-fuel"), { min: 0, max: 4, step: 1, words: ["E", "1/2", "F"], lowIsRed: true, label: "FUEL" });
-const heat = createGauge($("#g-heat"), { min: 0, max: 4, step: 1, words: ["C", "N", "H"], label: "HEAT" });
-const score = createTape($("#tape-score"), { width: 6, label: "Score" });
-const best = createTape($("#tape-best"), { width: 6, label: "Best" });
+const fuel = createGauge($("#g-fuel"), { min: 0, max: MAX_LIVES, step: 1, words: ["E", "1/2", "F"], lowIsRed: true, label: "FUEL" });
+const heat = createGauge($("#g-heat"), { min: 0, max: MAX_LEVEL, step: 1, words: ["C", "N", "H"], label: "HEAT" });
+const scoreTape = createTape($("#tape-score"), { width: 6, label: "Score" });
+const bestTape = createTape($("#tape-best"), { width: 6, label: "Best" });
 const odo = createTape($("#odo"), { width: 6, label: "Odometer, kilometres" });
 const trip = createTape($("#trip"), { width: 4, label: "Trip, tenths of a kilometre" });
-[score, best, odo, trip].forEach((t) => t.set(0));
-best.set(settings.best);
+[scoreTape, odo, trip].forEach((t) => t.set(0));
+bestTape.set(settings.best);
 
 const lamps = Object.fromEntries($$(".lamp").map((li) => [li.dataset.lamp, li]));
 const lamp = (name, on) => lamps[name].classList.toggle("is-on", on);
+function flashLamp(name, ms = 900) { lamp(name, true); setTimeout(() => lamp(name, false), ms); }
 
-// ---------- Odometer and trip: the demo drive counts real distance at the speed shown ----------
-const DEMO_KMH = 100; // a major tick, so the needle settles exactly on a mark
+// ---------- Odometer and trip: real distance driven in Lane Runner ----------
 let odometer = settings.odometer;
 let tripKm = 0;
-let demoScore = 0;
 let sinceSave = 0;
-let sinceLap = 0;
-
-function drive(seconds) {
-  const km = (DEMO_KMH / 3600) * seconds;
-  odometer += km;
-  tripKm += km;
-  demoScore += seconds * 12;
-  sinceSave += seconds;
-  sinceLap += seconds;
+function addDistance(metres) {
+  odometer += metres / 1000;
+  tripKm += metres / 1000;
+  sinceSave += metres;
   odo.set(odometer);
   trip.set(tripKm * 10);
-  score.set(Math.floor(demoScore / 10) * 10); // scores move in tens, so the drums roll calmly
-  if (sinceLap > 14) { sinceLap = 0; lamp("lap", true); setTimeout(() => lamp("lap", false), 900); }
-  if (sinceSave > 5) saveOdometer();
+  if (sinceSave > 500) saveOdometer();
 }
 function saveOdometer() { sinceSave = 0; settings = store.set({ odometer }); }
 addEventListener("pagehide", saveOdometer);
 odo.set(odometer);
 
+// ---------- Lane Runner ----------
+const input = createInput();
+const laneRunner = createLaneRunner({
+  best: settings.best,
+  events: {
+    start() { sound.start(); announce("Go. Steer with the arrow keys or the steering buttons."); },
+    steer() { sound.tick(); },
+    distance: addDistance,
+    lap({ lap }) { sound.lap(); flashLamp("lap"); announce(`Lap ${lap}.`); },
+    level({ level }) { sound.levelUp(); announce(`Level ${level}.`); },
+    crash({ lives }) { sound.crash(); if (lives > 0) announce(lives === 1 ? "Crash. Last life." : `Crash. ${lives} lives left.`); },
+    fuel({ lives }) { sound.fuel(); announce(`Fuel. ${lives} lives.`); },
+    bonus() { sound.fuel(); },
+    pause() { announce("Paused."); },
+    resume() { announce("Carry on."); },
+    over({ score, best, newBest }) {
+      saveOdometer();
+      if (newBest) {
+        settings = store.set({ best });
+        bestTape.set(best);
+        sound.chime();
+        announce(`Game over. New best: ${score}.`);
+      } else {
+        announce(`Game over. You scored ${score}. Your best is ${best}.`);
+      }
+    },
+  },
+});
+
+// Every frame, the dash reads the game: needles, counters, lamps and the engine note.
+const startBtn = $("#start");
+let shownMode = "";
+function updateDash() {
+  const st = laneRunner.state;
+  const tunedToGame = signal(tuner.freq) === 1 && nearest(tuner.freq).station.id === "lane-runner";
+  const inPlay = tunedToGame && (st.mode === "playing" || st.mode === "paused");
+  const kmh = tunedToGame && st.mode === "playing" ? laneRunner.kmh : 0;
+  speed.set(kmh);
+  sound.setEngine(kmh);
+  fuel.set(inPlay || st.mode === "over" ? st.lives : MAX_LIVES);
+  heat.set(inPlay ? st.level : 0);
+  // While you drive the counter moves in tens, so the drums roll calmly; game over shows the exact score.
+  if (st.mode === "over") scoreTape.set(st.score);
+  else if (st.mode !== "ready") scoreTape.set(Math.floor(st.score / 10) * 10);
+  // The blue lamp lights while you're beating your best (the saved best only updates at game over).
+  lamp("best", inPlay && st.best > 0 && st.score > st.best);
+  lamp("pause", inPlay && st.mode === "paused");
+  lamp("fuel", inPlay && st.lives === 1);
+  if (st.mode !== shownMode) {
+    shownMode = st.mode;
+    const label = { ready: "Start", playing: "Pause", paused: "Resume", over: "Again" }[st.mode];
+    startBtn.textContent = label;
+  }
+}
+
 // ---------- Screen and tuner ----------
-const screen = createScreen($("#screen"), { onDrive: (px) => drive(px / 90) });
+const screen = createScreen($("#screen"), { games: { "lane-runner": laneRunner }, input, onFrame: updateDash });
 
 // The dial's numbers and ticks are placed by the same function as the needle, so they line up exactly.
 const scale = $("#dial-scale");
@@ -101,8 +152,6 @@ const tuner = createTuner({
     sound.setStatic(engineOn ? 1 - strength : 0);
     $("#readout-freq").textContent = `FM ${freq.toFixed(1)}`;
     $("#readout-name").textContent = strength === 1 ? station.name : "Static";
-    const driving = engineOn && strength === 1 && station.id === "lane-runner";
-    speed.set(driving ? DEMO_KMH : 0);
     if (strength === 1 && station !== lastStation) {
       announce(station.hidden ? `You found ${station.name}.` : `Tuned to ${station.name}, ${freq.toFixed(1)}.`);
       if (station.hidden && engineOn) sound.chime();
@@ -164,27 +213,44 @@ $("#look").addEventListener("click", (e) => {
   flashReadout("TV and Pocket soon");
 });
 
-// ---------- Steering and start ----------
-function steer(dir) { screen.steer(dir); sound.tick(); }
-$("#steer-left").addEventListener("click", () => steer(-1));
-$("#steer-right").addEventListener("click", () => steer(1));
-$("#start").addEventListener("click", () => {
-  sound.clunk();
-  announce("The first game, Lane Runner, arrives in the next update.");
-  flashReadout("First game soon");
+// ---------- Controls: buttons, keys, taps and gamepads all become the same actions ----------
+const onGameStation = () => signal(tuner.freq) === 1 && nearest(tuner.freq).station.id === "lane-runner";
+
+function press(action) {
+  if (!engineOn) return;
+  if (!onGameStation()) {
+    if (action === "start") { sound.clunk(); flashReadout("Game coming soon"); announce("This game is coming soon. Lane Runner is on 88.1."); }
+    return;
+  }
+  input.push(action);
+}
+
+$("#steer-left").addEventListener("click", () => press("left"));
+$("#steer-right").addEventListener("click", () => press("right"));
+startBtn.addEventListener("click", () => press("start"));
+
+// Tap the screen: left half steers left, right half steers right, and a tap starts a new game.
+$("#screen").addEventListener("pointerdown", (e) => {
+  const st = laneRunner.state;
+  if (st.mode !== "playing") return press("start");
+  const r = e.currentTarget.getBoundingClientRect();
+  press(e.clientX - r.left < r.width / 2 ? "left" : "right");
 });
 
 addEventListener("keydown", (e) => {
-  if (!engineOn || glovebox.open || e.altKey || e.ctrlKey || e.metaKey) return;
-  const t = e.target;
-  if (t.closest?.("#dial, input, textarea, select")) return;
-  if (e.key === "ArrowLeft") { e.preventDefault(); steer(-1); }
-  if (e.key === "ArrowRight") { e.preventDefault(); steer(1); }
+  if (!engineOn || glovebox.open || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+  if (e.target.closest?.("#dial, input, textarea, select")) return;
+  const onButton = e.target.closest?.("button, a");
+  if (e.key === "ArrowLeft") { e.preventDefault(); press("left"); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); press("right"); }
+  else if (e.key === "Escape") press("pause");
+  else if (e.key === " " && !onButton) { e.preventDefault(); press("start"); }
 });
 
-// ---------- Glovebox ----------
+// ---------- Glovebox: opening it pauses the game ----------
 const glovebox = $("#glovebox");
 $("#open-glovebox").addEventListener("click", () => {
+  laneRunner.pause();
   $("#gb-odo").textContent = Math.floor(odometer).toLocaleString("en-GB");
   $("#gb-trip-km").textContent = tripKm.toFixed(1);
   sound.latch();
@@ -235,18 +301,14 @@ $("#key").addEventListener("click", async (e) => {
 
   // Bulb check and needle sweep, as a real car does on start-up.
   Object.keys(lamps).forEach((k) => lamp(k, true));
-  if (!reduceMotion()) { speed.set(240); fuel.set(4); heat.set(4); }
+  if (!reduceMotion()) { speed.set(240); fuel.set(MAX_LIVES); heat.set(MAX_LEVEL); }
   setTimeout(() => {
     Object.keys(lamps).forEach((k) => lamp(k, false));
-    fuel.set(3);
-    heat.set(2);
     screen.power(true);
     tuner.set(tuner.freq);
-    const strength = signal(tuner.freq);
-    sound.setStatic(1 - strength);
-    speed.set(strength === 1 && nearest(tuner.freq).station.id === "lane-runner" ? DEMO_KMH : 0);
-    // Keyboard users carry on at the tuner; mouse and touch users keep their place.
-    if (byKeyboard) $("#dial").focus({ preventScroll: true });
+    sound.setStatic(1 - signal(tuner.freq));
+    // Keyboard users carry on at the Start button; mouse and touch users keep their place.
+    if (byKeyboard) startBtn.focus({ preventScroll: true });
     else $("#key").blur();
   }, reduceMotion() ? 200 : 1300);
 });
@@ -256,3 +318,4 @@ $("#key").focus({ preventScroll: true });
 apply({});
 tuner.set(settings.freq);
 tuner.render();
+fuel.set(MAX_LIVES, { instant: true });
