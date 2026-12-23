@@ -190,7 +190,8 @@ upright, with the controls at thumb height. **Phones open in the handheld on a f
 
 | Part | What it does |
 |---|---|
-| **Power slide** | Slide to ON. A click and a three-note jingle, then the liquid crystal darkens in. |
+| **Power slide** | On the switch-on screen: slide to ON. A click and a three-note jingle, then the liquid crystal darkens in, and the red power light on the case comes on. |
+| **Glow slide** | On the case: switches the glass sheen and the film grain, like the car's Screen glow rocker and the TV's Picture toggle. |
 | **Reflective LCD** | Every game turns into dark ink on pale grey-green glass, so Brick Burst's rainbow becomes six shades of ink, as on a real handheld. |
 | **LCD score strip** | Your score and best in seven-segment digits, with the unlit segments faintly showing. |
 | **GAME button** | Steps through the games. A small LCD marker moves along the list printed under the screen. |

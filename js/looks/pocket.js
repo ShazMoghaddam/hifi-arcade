@@ -6,7 +6,7 @@ import { createLcdDigits } from "../pocket/lcd-digits.js";
 import { GAME_IDS } from "../storage.js";
 
 export function createPocketLook(ctx) {
-  const { $, $$, sound, screen, announce, nameOf } = ctx;
+  const { $, $$, sound, screen, announce, nameOf, toggle } = ctx;
   const root = $("#pocket");
   const self = {};
   const showing = () => ctx.isShowing(self);
@@ -46,6 +46,9 @@ export function createPocketLook(ctx) {
       }
     }
   }
+
+  // The Glow slide: the glass sheen and the film grain, the same setting as in the Battery hatch.
+  $(".pocket-slide", root).addEventListener("click", () => toggle("glow"));
 
   // The GAME button steps through the games.
   $("#pocket-game").addEventListener("click", () => { if (screen.on) sound.dome(); select(index + 1); });

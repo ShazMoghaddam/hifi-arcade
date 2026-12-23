@@ -2,6 +2,15 @@
 
 All notable changes to Hi-Fi Arcade are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## v1.0.2 (2026-12-23)
+
+**The handheld's Glow switch.**
+
+- The slide on the handheld's case used to show the power state but did nothing when pressed. It's now the
+  **Glow** switch, labelled GLOW with OFF and ON: it switches the glass sheen and the film grain, in step with the
+  setting in the Battery hatch, as the car's Screen glow rocker and the TV's Picture toggle do. The red light beside
+  it is still the power light.
+
 ## v1.0.1 (2026-12-23)
 
 **Polish: light, wear and grain, and a round of visual fixes.**
